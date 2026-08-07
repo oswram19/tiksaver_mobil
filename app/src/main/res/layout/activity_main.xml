@@ -50,6 +50,18 @@
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
+                <ImageView
+                    android:id="@+id/historyButton"
+                    android:layout_width="44dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_paste_button"
+                    android:contentDescription="Ver historial"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_history"
+                    app:tint="@color/tik_ink" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"

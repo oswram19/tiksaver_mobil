@@ -1,0 +1,8 @@
+- [x] Crear clase de modelo `DownloadedVideo`
+- [x] Crear layout de item `item_history.xml`
+- [x] Crear layout de actividad `activity_history.xml`
+- [x] Crear adaptador `HistoryAdapter`
+- [x] Crear actividad `HistoryActivity`
+- [x] Registrar `HistoryActivity` en `AndroidManifest.xml`
+- [x] Agregar acceso al historial en `MainActivity`
+- [x] Verificar funcionamiento

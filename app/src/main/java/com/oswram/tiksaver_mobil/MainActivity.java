@@ -41,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView downloadVideoButton;
     private TextView downloadAudioButton;
     private TextView statusText;
+    private ImageView historyButton;
     private ProgressBar analysisProgressBar;
     private ImageView coverImageView;
     private TextView titleText;
@@ -86,6 +87,7 @@ public class MainActivity extends AppCompatActivity {
         titleText = findViewById(R.id.titleText);
         authorText = findViewById(R.id.authorText);
         durationText = findViewById(R.id.durationText);
+        historyButton = findViewById(R.id.historyButton);
         downloadButton.setText("Analizar");
         downloadReceiver = createDownloadReceiver();
 
@@ -96,6 +98,10 @@ public class MainActivity extends AppCompatActivity {
         downloadButton.setOnClickListener(view -> analyzeVideo());
         downloadVideoButton.setOnClickListener(view -> startVideoDownload());
         downloadAudioButton.setOnClickListener(view -> startAudioDownload());
+        historyButton.setOnClickListener(view -> {
+            Intent intent = new Intent(this, HistoryActivity.class);
+            startActivity(intent);
+        });
 
         setLoading(false);
         setVideoInfo(null);
