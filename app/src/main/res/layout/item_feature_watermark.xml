@@ -24,7 +24,7 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="Sin marca de agua"
-        android:textColor="@color/tik_ink"
+        android:textColor="@color/text_primary"
         android:textSize="20sp"
         android:textStyle="bold" />
 
@@ -34,6 +34,6 @@
         android:layout_marginTop="8dp"
         android:gravity="center"
         android:text="Obtén el mejor archivo disponible para videos autorizados."
-        android:textColor="@color/tik_ink_soft"
+        android:textColor="@color/text_secondary"
         android:textSize="15sp" />
 </LinearLayout>

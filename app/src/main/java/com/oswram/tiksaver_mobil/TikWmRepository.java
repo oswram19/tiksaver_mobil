@@ -3,9 +3,11 @@ package com.oswram.tiksaver_mobil;
 import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.net.UnknownHostException;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -75,27 +77,25 @@ public class TikWmRepository {
                     return;
                 }
 
+                List<String> imageUrls = pickHttpsUrls(data.getImages());
+                if (!imageUrls.isEmpty()) {
+                    VideoInfo videoInfo = createBaseVideoInfo(data);
+                    videoInfo.setThumbnailUrl(imageUrls.get(0));
+                    videoInfo.setImageUrls(imageUrls);
+                    callback.onSuccess(videoInfo);
+                    return;
+                }
+
                 String finalVideoUrl = pickFirstHttps(data.getHdPlay(), data.getPlay(), data.getWmPlay());
                 if (finalVideoUrl.isEmpty()) {
                     callback.onError("No se encontró una URL de descarga de video disponible.");
                     return;
                 }
 
-                VideoInfo videoInfo = new VideoInfo();
-                videoInfo.setTitle(normalizeTitle(data.getTitle()));
+                VideoInfo videoInfo = createBaseVideoInfo(data);
                 videoInfo.setThumbnailUrl(pickFirstHttps(data.getCover(), data.getOriginCover()));
                 videoInfo.setVideoUrl(finalVideoUrl);
                 videoInfo.setAudioUrl(pickFirstHttps(data.getMusic()));
-                videoInfo.setDurationSeconds(data.getDuration());
-
-                TikWmAuthor author = data.getAuthor();
-                if (author != null) {
-                    String nickname = safeTrim(author.getNickname());
-                    String uniqueId = safeTrim(author.getUniqueId());
-                    videoInfo.setAuthorName(!nickname.isEmpty() ? nickname : uniqueId);
-                } else {
-                    videoInfo.setAuthorName("");
-                }
 
                 callback.onSuccess(videoInfo);
             }
@@ -227,6 +227,39 @@ public class TikWmRepository {
     private String normalizeTitle(String title) {
         String trimmed = safeTrim(title);
         return trimmed.isEmpty() ? "Video de TikTok" : trimmed;
+    }
+
+    private VideoInfo createBaseVideoInfo(TikWmData data) {
+        VideoInfo videoInfo = new VideoInfo();
+        videoInfo.setTitle(normalizeTitle(data.getTitle()));
+        videoInfo.setDurationSeconds(data.getDuration());
+
+        TikWmAuthor author = data.getAuthor();
+        if (author != null) {
+            String nickname = safeTrim(author.getNickname());
+            String uniqueId = safeTrim(author.getUniqueId());
+            videoInfo.setAuthorName(!nickname.isEmpty() ? nickname : uniqueId);
+        } else {
+            videoInfo.setAuthorName("");
+        }
+
+        return videoInfo;
+    }
+
+    private List<String> pickHttpsUrls(List<String> candidates) {
+        List<String> urls = new ArrayList<>();
+        if (candidates == null) {
+            return urls;
+        }
+
+        for (String candidate : candidates) {
+            String normalized = normalizeUrlCandidate(candidate);
+            if (!normalized.isEmpty() && isHttpsUrl(normalized)) {
+                urls.add(normalized);
+            }
+        }
+
+        return urls;
     }
 
     private String pickFirstHttps(String... candidates) {

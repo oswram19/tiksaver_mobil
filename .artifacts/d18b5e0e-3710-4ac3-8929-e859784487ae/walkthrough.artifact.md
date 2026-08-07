@@ -23,3 +23,4 @@ Se ha implementado una nueva sección de historial de descargas para que el usua
 - **Detección automática:** Al abrir la app (o volver a ella), si tienes un enlace de TikTok en el portapapeles, la app lo detectará e iniciará el análisis automáticamente.
 - **Control de privacidad:** Se agregó un interruptor (Switch) para activar o desactivar la detección automática del portapapeles según prefiera el usuario.
 - **Compartir desde TikTok:** Ahora puedes ir a TikTok, darle a "Compartir" > "Más" y elegir **TikSaver**. La app se abrirá y cargará el video directamente.
+- **Modo Oscuro:** Soporte completo para el tema oscuro del sistema. La app cambiará sus colores automáticamente para una mejor experiencia visual en ambientes con poca luz.

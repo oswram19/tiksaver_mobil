@@ -24,7 +24,7 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="Formato MP4"
-        android:textColor="@color/tik_ink"
+        android:textColor="@color/text_primary"
         android:textSize="20sp"
         android:textStyle="bold" />
 
@@ -34,6 +34,6 @@
         android:layout_marginTop="8dp"
         android:gravity="center"
         android:text="Listo para móvil, escritorio y redes sociales."
-        android:textColor="@color/tik_ink_soft"
+        android:textColor="@color/text_secondary"
         android:textSize="15sp" />
 </LinearLayout>

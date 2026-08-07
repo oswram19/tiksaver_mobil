@@ -6,11 +6,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.app.DownloadManager;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.inputmethod.InputMethodManager;
@@ -21,6 +21,7 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -28,8 +29,11 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import android.content.BroadcastReceiver;
@@ -52,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
     private TikTokDownloadViewModel viewModel;
     private final AndroidVideoDownloader videoDownloader = new AndroidVideoDownloader();
     private final Set<Long> pendingDownloadIds = new HashSet<>();
+    private final Map<Long, String> pendingDownloadFolders = new HashMap<>();
     private final Handler progressHandler = new Handler(Looper.getMainLooper());
     private VideoInfo currentVideoInfo;
     private boolean isLoading;
@@ -120,7 +125,7 @@ public class MainActivity extends AppCompatActivity {
 
         pasteButton.setOnClickListener(view -> pasteFromClipboard());
         downloadButton.setOnClickListener(view -> analyzeVideo());
-        downloadVideoButton.setOnClickListener(view -> startVideoDownload());
+        downloadVideoButton.setOnClickListener(view -> startPrimaryDownload());
         downloadAudioButton.setOnClickListener(view -> startAudioDownload());
         historyButton.setOnClickListener(view -> {
             Intent intent = new Intent(this, HistoryActivity.class);
@@ -285,7 +290,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void setStatus(String message, boolean isError) {
         statusText.setText(message);
-        statusText.setTextColor(isError ? Color.rgb(185, 28, 61) : Color.rgb(93, 100, 112));
+        statusText.setTextColor(ContextCompat.getColor(this, isError ? R.color.status_error : R.color.status_normal));
     }
 
     private void observeViewModel() {
@@ -306,6 +311,7 @@ public class MainActivity extends AppCompatActivity {
             authorText.setText("");
             durationText.setText("");
             coverImageView.setImageDrawable(null);
+            downloadVideoButton.setText("Descargar video");
             updateDownloadButtons();
             return;
         }
@@ -323,6 +329,12 @@ public class MainActivity extends AppCompatActivity {
             Glide.with(this).load(coverUrl).into(coverImageView);
         }
 
+        if (info.isSlideshow()) {
+            downloadVideoButton.setText("Descargar imágenes");
+        } else {
+            downloadVideoButton.setText("Descargar video");
+        }
+
         updateDownloadButtons();
     }
 
@@ -336,14 +348,24 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateDownloadButtons() {
-        boolean hasVideoUrl = currentVideoInfo != null && isHttpsUrl(currentVideoInfo.getVideoUrl());
-        boolean hasAudioUrl = currentVideoInfo != null && isHttpsUrl(currentVideoInfo.getAudioUrl());
+        boolean hasImages = currentVideoInfo != null && hasHttpsImages(currentVideoInfo.getImageUrls());
+        boolean hasVideoUrl = currentVideoInfo != null && !currentVideoInfo.isSlideshow() && isHttpsUrl(currentVideoInfo.getVideoUrl());
+        boolean hasAudioUrl = currentVideoInfo != null && !currentVideoInfo.isSlideshow() && isHttpsUrl(currentVideoInfo.getAudioUrl());
         boolean allowDownloads = !isLoading && !isDownloadInProgress;
 
-        downloadVideoButton.setEnabled(allowDownloads && hasVideoUrl);
+        downloadVideoButton.setEnabled(allowDownloads && (hasVideoUrl || hasImages));
         downloadAudioButton.setEnabled(allowDownloads && hasAudioUrl);
         downloadVideoButton.setAlpha(downloadVideoButton.isEnabled() ? 1f : 0.65f);
         downloadAudioButton.setAlpha(downloadAudioButton.isEnabled() ? 1f : 0.65f);
+    }
+
+    private void startPrimaryDownload() {
+        if (currentVideoInfo != null && currentVideoInfo.isSlideshow()) {
+            downloadAllImages(currentVideoInfo.getImageUrls());
+            return;
+        }
+
+        startVideoDownload();
     }
 
     private void startVideoDownload() {
@@ -355,11 +377,61 @@ public class MainActivity extends AppCompatActivity {
         try {
             long downloadId = videoDownloader.downloadVideo(this, currentVideoInfo.getVideoUrl(), currentVideoInfo.getTitle());
             pendingDownloadIds.add(downloadId);
+            pendingDownloadFolders.put(downloadId, "Descargas");
             startDownloadProgressTracking(downloadId, "video");
             setStatus("Descarga de video iniciada. Revisa las notificaciones.", false);
         } catch (IllegalArgumentException | IllegalStateException error) {
             setStatus(error.getMessage() == null ? "No se pudo iniciar la descarga de video." : error.getMessage(), true);
         }
+    }
+
+    private void downloadAllImages(List<String> imageUrls) {
+        if (imageUrls == null || imageUrls.isEmpty()) {
+            setStatus("No hay imágenes disponibles para descargar.", true);
+            return;
+        }
+
+        DownloadManager downloadManager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        if (downloadManager == null) {
+            setStatus("DownloadManager no está disponible en este dispositivo.", true);
+            return;
+        }
+
+        int startedDownloads = 0;
+        String timestamp = new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new java.util.Date());
+
+        for (int index = 0; index < imageUrls.size(); index++) {
+            String imageUrl = normalizeUrlCandidate(imageUrls.get(index));
+            if (!isHttpsUrl(imageUrl)) {
+                continue;
+            }
+
+            String fileName = "TikTok_Image_" + timestamp + "_" + String.format(Locale.US, "%02d", index + 1) + ".jpg";
+            try {
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(imageUrl))
+                        .setAllowedOverMetered(true)
+                        .setAllowedOverRoaming(false)
+                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "TikSave/" + fileName)
+                        .setMimeType("image/jpeg");
+                request.setTitle(fileName);
+                request.setDescription("Descargando en Pictures/TikSave");
+
+                long downloadId = downloadManager.enqueue(request);
+                pendingDownloadIds.add(downloadId);
+                pendingDownloadFolders.put(downloadId, "Pictures/TikSave");
+                startedDownloads++;
+            } catch (IllegalArgumentException error) {
+                // Continue with the remaining HTTPS images if one URL cannot be enqueued.
+            }
+        }
+
+        if (startedDownloads == 0) {
+            setStatus("No se encontraron imágenes HTTPS válidas para descargar.", true);
+            return;
+        }
+
+        setStatus("Descarga de imágenes iniciada en Pictures/TikSave.", false);
     }
 
     private void startAudioDownload() {
@@ -371,6 +443,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             long downloadId = videoDownloader.downloadAudio(this, currentVideoInfo.getAudioUrl(), currentVideoInfo.getTitle());
             pendingDownloadIds.add(downloadId);
+            pendingDownloadFolders.put(downloadId, "Descargas");
             startDownloadProgressTracking(downloadId, "audio");
             setStatus("Descarga de audio iniciada. Revisa las notificaciones.", false);
         } catch (IllegalArgumentException | IllegalStateException error) {
@@ -421,6 +494,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void handleDownloadCompleted(long downloadId) {
         pendingDownloadIds.remove(downloadId);
+        String downloadFolder = pendingDownloadFolders.remove(downloadId);
         DownloadManager downloadManager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
         if (downloadManager == null) {
             if (downloadId == activeDownloadId) {
@@ -448,7 +522,7 @@ public class MainActivity extends AppCompatActivity {
                 if (downloadId == activeDownloadId) {
                     showCompletedProgress();
                 }
-                setStatus("Descarga completada en Descargas.", false);
+                setStatus("Descarga completada en " + (downloadFolder == null ? "la carpeta indicada" : downloadFolder) + ".", false);
             } else if (status == DownloadManager.STATUS_FAILED) {
                 int reasonColumn = cursor.getColumnIndex(DownloadManager.COLUMN_REASON);
                 int reason = reasonColumn >= 0 ? cursor.getInt(reasonColumn) : 0;
@@ -498,6 +572,20 @@ public class MainActivity extends AppCompatActivity {
         }
         Uri uri = Uri.parse(normalizedUrl);
         return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && !uri.getHost().isEmpty();
+    }
+
+    private boolean hasHttpsImages(List<String> imageUrls) {
+        if (imageUrls == null || imageUrls.isEmpty()) {
+            return false;
+        }
+
+        for (String imageUrl : imageUrls) {
+            if (isHttpsUrl(imageUrl)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private String normalizeUrlCandidate(String value) {

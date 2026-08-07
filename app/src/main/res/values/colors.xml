@@ -11,4 +11,19 @@
     <color name="tik_input_hint">#8E95A1</color>
     <color name="tik_button_dark">#22252C</color>
     <color name="tik_icon_bg">#FFF0F4</color>
+
+    <!-- Semantic colors for Dark Mode support -->
+    <color name="app_background">@color/white</color>
+    <color name="card_background">@color/white</color>
+    <color name="input_background">@color/white</color>
+    <color name="text_primary">@color/tik_ink</color>
+    <color name="text_secondary">@color/tik_ink_soft</color>
+    <color name="line_divider">@color/tik_line</color>
+    <color name="status_error">#B91C3D</color>
+    <color name="status_normal">#5D6470</color>
+
+    <color name="button_primary_bg">@color/tik_brand</color>
+    <color name="button_primary_text">@color/white</color>
+    <color name="button_secondary_bg">@color/tik_surface_soft</color>
+    <color name="button_secondary_text">@color/tik_ink</color>
 </resources>

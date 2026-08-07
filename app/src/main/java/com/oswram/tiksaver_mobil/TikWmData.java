@@ -2,6 +2,8 @@ package com.oswram.tiksaver_mobil;
 
 import com.google.gson.annotations.SerializedName;
 
+import java.util.List;
+
 public class TikWmData {
     private String id;
     private String title;
@@ -14,6 +16,8 @@ public class TikWmData {
     @SerializedName("wmplay")
     private String wmPlay;
     private String music;
+    @SerializedName("images")
+    private List<String> images;
     private Integer duration;
     private TikWmAuthor author;
 
@@ -79,6 +83,14 @@ public class TikWmData {
 
     public void setMusic(String music) {
         this.music = music;
+    }
+
+    public List<String> getImages() {
+        return images;
+    }
+
+    public void setImages(List<String> images) {
+        this.images = images;
     }
 
     public Integer getDuration() {

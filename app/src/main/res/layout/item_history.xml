@@ -7,7 +7,8 @@
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
     app:cardCornerRadius="12dp"
-    app:cardElevation="2dp">
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/card_background">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +20,7 @@
             android:id="@+id/thumbnailView"
             android:layout_width="80dp"
             android:layout_height="80dp"
-            android:background="#EEEEEE"
+            android:background="@color/line_divider"
             android:scaleType="centerCrop"
             tools:src="@tools:sample/avatars" />
 
@@ -36,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="@color/tik_ink"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="TikTok_20231027_153022.mp4" />
@@ -46,7 +47,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/tik_ink_soft"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 tools:text="27 oct. 2023" />
 
@@ -64,7 +65,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
                     android:text="Abrir"
-                    android:textColor="@color/white"
+                    android:textColor="@color/button_primary_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -77,7 +78,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
                     android:text="Compartir"
-                    android:textColor="@color/tik_ink"
+                    android:textColor="@color/button_secondary_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
