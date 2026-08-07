@@ -18,3 +18,7 @@ Se ha implementado una nueva sección de historial de descargas para que el usua
 2. Toca el nuevo icono de historial (reloj) en la parte superior derecha.
 3. Verás el video recién descargado con su nombre, fecha y una miniatura.
 4. Prueba los botones "Abrir" y "Compartir".
+
+## Nuevas funciones inteligentes
+- **Detección automática:** Al abrir la app (o volver a ella), si tienes un enlace de TikTok en el portapapeles, la app lo detectará e iniciará el análisis automáticamente.
+- **Compartir desde TikTok:** Ahora puedes ir a TikTok, darle a "Compartir" > "Más" y elegir **TikSaver**. La app se abrirá y cargará el video directamente.

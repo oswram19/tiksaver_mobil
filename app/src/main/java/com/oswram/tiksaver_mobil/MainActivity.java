@@ -36,6 +36,7 @@ import android.content.BroadcastReceiver;
 
 public class MainActivity extends AppCompatActivity {
     private EditText urlInput;
+    private ImageView clearButton;
     private TextView pasteButton;
     private TextView downloadButton;
     private TextView downloadVideoButton;
@@ -59,6 +60,7 @@ public class MainActivity extends AppCompatActivity {
     private String activeDownloadKind = "archivo";
     private boolean isDownloadReceiverRegistered;
     private BroadcastReceiver downloadReceiver;
+    private String lastDetectedUrl = "";
     private final Runnable downloadProgressRunnable = this::updateDownloadProgress;
     private final Runnable hideCompletedProgressRunnable = () -> {
         isCompletedProgressVisible = false;
@@ -77,6 +79,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         urlInput = findViewById(R.id.urlInput);
+        clearButton = findViewById(R.id.clearButton);
         pasteButton = findViewById(R.id.pasteButton);
         downloadButton = findViewById(R.id.downloadButton);
         downloadVideoButton = findViewById(R.id.downloadVideoButton);
@@ -94,6 +97,25 @@ public class MainActivity extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(TikTokDownloadViewModel.class);
         observeViewModel();
 
+        urlInput.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                clearButton.setVisibility(s.length() > 0 ? ImageView.VISIBLE : ImageView.GONE);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {}
+        });
+
+        clearButton.setOnClickListener(view -> {
+            urlInput.setText("");
+            setVideoInfo(null);
+            setStatus("Listo para descargar.", false);
+        });
+
         pasteButton.setOnClickListener(view -> pasteFromClipboard());
         downloadButton.setOnClickListener(view -> analyzeVideo());
         downloadVideoButton.setOnClickListener(view -> startVideoDownload());
@@ -105,6 +127,21 @@ public class MainActivity extends AppCompatActivity {
 
         setLoading(false);
         setVideoInfo(null);
+
+        handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkClipboardForUrl();
     }
 
     @Override
@@ -136,9 +173,80 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        urlInput.setText(clipboardText.toString().trim());
+        String text = clipboardText.toString().trim();
+        String extractedUrl = extractUrl(text);
+        
+        if (extractedUrl.isEmpty()) {
+            setStatus("No se encontró un enlace válido en el portapapeles.", true);
+            return;
+        }
+
+        urlInput.setText(extractedUrl);
         urlInput.setSelection(urlInput.getText().length());
-        setStatus("Enlace pegado. Pulsa Analizar para continuar.", false);
+        setStatus("Enlace detectado. Pulsa Analizar para continuar.", false);
+    }
+
+    private void checkClipboardForUrl() {
+        ClipboardManager clipboardManager = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (clipboardManager == null || !clipboardManager.hasPrimaryClip()) {
+            return;
+        }
+
+        ClipData primaryClip = clipboardManager.getPrimaryClip();
+        if (primaryClip == null || primaryClip.getItemCount() == 0) {
+            return;
+        }
+
+        CharSequence clipboardText = primaryClip.getItemAt(0).coerceToText(this);
+        if (clipboardText == null) {
+            return;
+        }
+
+        String text = clipboardText.toString().trim();
+        String extractedUrl = extractUrl(text);
+
+        if (!extractedUrl.isEmpty() && TikTokUrlValidator.isTikTokUrl(extractedUrl)) {
+            if (!extractedUrl.equals(lastDetectedUrl)) {
+                lastDetectedUrl = extractedUrl;
+                urlInput.setText(extractedUrl);
+                urlInput.setSelection(urlInput.getText().length());
+                setStatus("Enlace de TikTok detectado automáticamente.", false);
+                analyzeVideo();
+            }
+        }
+    }
+
+    private void handleIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) {
+            return;
+        }
+
+        String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (sharedText != null && !sharedText.trim().isEmpty()) {
+            String extractedUrl = extractUrl(sharedText);
+            if (!extractedUrl.isEmpty() && TikTokUrlValidator.isTikTokUrl(extractedUrl)) {
+                urlInput.setText(extractedUrl);
+                urlInput.setSelection(urlInput.getText().length());
+                setStatus("Enlace compartido cargado.", false);
+                analyzeVideo();
+            }
+        }
+    }
+
+    private String extractUrl(String text) {
+        if (text == null || text.isEmpty()) {
+            return "";
+        }
+        // Basic URL extraction
+        int startIndex = text.indexOf("http");
+        if (startIndex < 0) {
+            return "";
+        }
+        int endIndex = text.indexOf(" ", startIndex);
+        if (endIndex < 0) {
+            endIndex = text.length();
+        }
+        return text.substring(startIndex, endIndex).trim();
     }
 
     private void analyzeVideo() {
@@ -150,6 +258,7 @@ public class MainActivity extends AppCompatActivity {
         this.isLoading = isLoading;
         urlInput.setEnabled(!isLoading);
         pasteButton.setEnabled(!isLoading);
+        clearButton.setEnabled(!isLoading);
         downloadButton.setEnabled(!isLoading);
         downloadButton.setAlpha(isLoading ? 0.65f : 1f);
         downloadButton.setText(isLoading ? "Analizando..." : "Analizar");
