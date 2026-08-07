@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_background">#121212</color>
+    <color name="card_background">#1E1E1E</color>
+    <color name="input_background">#2C2C2C</color>
+    <color name="text_primary">#E1E1E1</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="line_divider">#333333</color>
+    <color name="status_error">#FF6B6B</color>
+    <color name="status_normal">#B0B0B0</color>
+    <color name="button_primary_bg">@color/tik_brand</color>
+    <color name="button_primary_text">#FFFFFF</color>
+    <color name="button_secondary_bg">#2C2C2C</color>
+    <color name="button_secondary_text">#E1E1E1</color>
+    <color name="tik_ink">#E1E1E1</color>
+    <color name="tik_ink_soft">#B0B0B0</color>
+    <color name="tik_line">#333333</color>
+    <color name="tik_surface_soft">#1A1A1A</color>
+    <color name="tik_icon_bg">#2C1A1E</color>
+    <color name="white">#1E1E1E</color>
+</resources>
