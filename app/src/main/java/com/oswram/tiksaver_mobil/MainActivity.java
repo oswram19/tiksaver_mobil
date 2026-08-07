@@ -37,6 +37,7 @@ import android.content.BroadcastReceiver;
 public class MainActivity extends AppCompatActivity {
     private EditText urlInput;
     private ImageView clearButton;
+    private androidx.appcompat.widget.SwitchCompat autoPasteSwitch;
     private TextView pasteButton;
     private TextView downloadButton;
     private TextView downloadVideoButton;
@@ -80,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
 
         urlInput = findViewById(R.id.urlInput);
         clearButton = findViewById(R.id.clearButton);
+        autoPasteSwitch = findViewById(R.id.autoPasteSwitch);
         pasteButton = findViewById(R.id.pasteButton);
         downloadButton = findViewById(R.id.downloadButton);
         downloadVideoButton = findViewById(R.id.downloadVideoButton);
@@ -125,6 +127,19 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        boolean autoPasteEnabled = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                .getBoolean("auto_paste_enabled", true);
+        autoPasteSwitch.setChecked(autoPasteEnabled);
+        autoPasteSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("auto_paste_enabled", isChecked)
+                    .apply();
+            if (isChecked) {
+                checkClipboardForUrl();
+            }
+        });
+
         setLoading(false);
         setVideoInfo(null);
 
@@ -141,7 +156,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        checkClipboardForUrl();
+        if (autoPasteSwitch.isChecked()) {
+            checkClipboardForUrl();
+        }
     }
 
     @Override
