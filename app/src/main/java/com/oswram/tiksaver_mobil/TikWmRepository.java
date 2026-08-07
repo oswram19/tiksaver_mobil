@@ -152,6 +152,16 @@ public class TikWmRepository {
         return "";
     }
 
+    public static boolean isRetryableError(String message) {
+        if (message == null) return false;
+        String normalized = message.toLowerCase(Locale.US);
+        return normalized.contains("conexión") || 
+               normalized.contains("timeout") || 
+               normalized.contains("tiempo de espera") ||
+               normalized.contains("fallas temporales") ||
+               normalized.contains("limitado");
+    }
+
     private String mapHttpError(int statusCode) {
         if (statusCode == 429) {
             return "El proveedor está temporalmente limitado. Intenta más tarde.";

@@ -118,6 +118,9 @@ public class MainActivity extends AppCompatActivity {
         });
 
         clearButton.setOnClickListener(view -> {
+            if (isLoading) {
+                viewModel.cancelAnalysis();
+            }
             urlInput.setText("");
             setVideoInfo(null);
             setStatus("Listo para descargar.", false);
@@ -272,6 +275,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void analyzeVideo() {
+        if (isLoading) {
+            viewModel.cancelAnalysis();
+            return;
+        }
         hideKeyboard();
         viewModel.analyzeVideo(urlInput.getText().toString());
     }
@@ -280,10 +287,9 @@ public class MainActivity extends AppCompatActivity {
         this.isLoading = isLoading;
         urlInput.setEnabled(!isLoading);
         pasteButton.setEnabled(!isLoading);
-        clearButton.setEnabled(!isLoading);
-        downloadButton.setEnabled(!isLoading);
-        downloadButton.setAlpha(isLoading ? 0.65f : 1f);
-        downloadButton.setText(isLoading ? "Analizando..." : "Analizar");
+        clearButton.setEnabled(true);
+        downloadButton.setEnabled(true);
+        downloadButton.setText(isLoading ? "Cancelar" : "Analizar");
         refreshProgressBarState();
         updateDownloadButtons();
     }
@@ -535,34 +541,33 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String mapDownloadReason(int reason) {
-        if (reason == DownloadManager.ERROR_INSUFFICIENT_SPACE) {
-            return "espacio insuficiente";
+        switch (reason) {
+            case DownloadManager.ERROR_INSUFFICIENT_SPACE:
+                return "espacio insuficiente en el dispositivo";
+            case DownloadManager.ERROR_CANNOT_RESUME:
+                return "la descarga no se puede reanudar";
+            case DownloadManager.ERROR_DEVICE_NOT_FOUND:
+                return "no se encuentra el almacenamiento (SD o USB)";
+            case DownloadManager.ERROR_FILE_ALREADY_EXISTS:
+                return "el archivo ya existe en la carpeta";
+            case DownloadManager.ERROR_FILE_ERROR:
+                return "error al escribir el archivo";
+            case DownloadManager.ERROR_HTTP_DATA_ERROR:
+                return "error de red: datos HTTP corruptos";
+            case DownloadManager.ERROR_TOO_MANY_REDIRECTS:
+                return "demasiadas redirecciones del servidor";
+            case DownloadManager.ERROR_UNHANDLED_HTTP_CODE:
+                return "el servidor devolvió un código no soportado";
+            case DownloadManager.ERROR_UNKNOWN:
+                return "error desconocido en el sistema";
+            default:
+                if (reason >= 400 && reason < 500) {
+                    return "error del servidor o enlace inválido (HTTP " + reason + ")";
+                } else if (reason >= 500) {
+                    return "el servidor de TikTok falló (HTTP " + reason + ")";
+                }
+                return "error inesperado (código " + reason + "). Revisa tu conexión.";
         }
-        if (reason == DownloadManager.ERROR_CANNOT_RESUME) {
-            return "no se pudo reanudar";
-        }
-        if (reason == DownloadManager.ERROR_DEVICE_NOT_FOUND) {
-            return "almacenamiento no disponible";
-        }
-        if (reason == DownloadManager.ERROR_FILE_ALREADY_EXISTS) {
-            return "archivo ya existe";
-        }
-        if (reason == DownloadManager.ERROR_FILE_ERROR) {
-            return "error de archivo";
-        }
-        if (reason == DownloadManager.ERROR_HTTP_DATA_ERROR) {
-            return "error de datos HTTP";
-        }
-        if (reason == DownloadManager.ERROR_TOO_MANY_REDIRECTS) {
-            return "demasiadas redirecciones";
-        }
-        if (reason == DownloadManager.ERROR_UNHANDLED_HTTP_CODE) {
-            return "código HTTP no manejado";
-        }
-        if (reason == DownloadManager.ERROR_UNKNOWN) {
-            return "error desconocido";
-        }
-        return "código " + reason;
     }
 
     private boolean isHttpsUrl(String url) {

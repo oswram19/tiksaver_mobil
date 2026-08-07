@@ -1,5 +1,8 @@
 package com.oswram.tiksaver_mobil;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -9,6 +12,9 @@ public class TikTokDownloadViewModel extends ViewModel {
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
     private final MutableLiveData<VideoInfo> videoInfo = new MutableLiveData<>();
     private final MutableLiveData<UiMessage> statusMessage = new MutableLiveData<>(new UiMessage("", false));
+    private final Handler retryHandler = new Handler(Looper.getMainLooper());
+    private int retryCount = 0;
+    private static final int MAX_RETRIES = 2;
 
     public TikTokDownloadViewModel() {
         this(new TikTokRepository());
@@ -31,17 +37,30 @@ public class TikTokDownloadViewModel extends ViewModel {
     }
 
     public void analyzeVideo(String url) {
-        if (Boolean.TRUE.equals(isLoading.getValue())) {
-            return;
+        analyzeVideo(url, false);
+    }
+
+    private void analyzeVideo(String url, boolean isRetry) {
+        if (!isRetry) {
+            if (Boolean.TRUE.equals(isLoading.getValue())) {
+                return;
+            }
+            retryCount = 0;
+            retryHandler.removeCallbacksAndMessages(null);
         }
 
         isLoading.setValue(true);
-        statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
+        if (isRetry) {
+            statusMessage.setValue(new UiMessage("Reintentando análisis (" + retryCount + "/" + MAX_RETRIES + ")...", false));
+        } else {
+            statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
+        }
         videoInfo.setValue(null);
 
         tikTokRepository.analyzeTikTokLink(url, new RepositoryCallback<VideoInfo>() {
             @Override
             public void onSuccess(VideoInfo data) {
+                retryCount = 0;
                 videoInfo.postValue(data);
                 statusMessage.postValue(new UiMessage("Análisis completado. Puedes descargar video o audio.", false));
                 isLoading.postValue(false);
@@ -49,14 +68,33 @@ public class TikTokDownloadViewModel extends ViewModel {
 
             @Override
             public void onError(String message) {
-                statusMessage.postValue(new UiMessage(message, true));
+                if (TikWmRepository.isRetryableError(message) && retryCount < MAX_RETRIES) {
+                    retryCount++;
+                    retryHandler.postDelayed(() -> analyzeVideo(url, true), 2000); // Wait 2 seconds before retry
+                    return;
+                }
+                
+                String finalMessage = message;
+                if (retryCount > 0) {
+                    finalMessage = "Error tras reintentar: " + message;
+                }
+                
+                statusMessage.postValue(new UiMessage(finalMessage, true));
                 isLoading.postValue(false);
             }
         });
     }
 
+    public void cancelAnalysis() {
+        retryHandler.removeCallbacksAndMessages(null);
+        tikTokRepository.cancelActiveRequest();
+        isLoading.setValue(false);
+        statusMessage.setValue(new UiMessage("Análisis cancelado.", false));
+    }
+
     @Override
     protected void onCleared() {
+        retryHandler.removeCallbacksAndMessages(null);
         tikTokRepository.cancelActiveRequest();
         super.onCleared();
     }
