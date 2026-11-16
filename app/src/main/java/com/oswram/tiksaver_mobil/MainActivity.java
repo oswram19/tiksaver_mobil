@@ -165,6 +165,7 @@ public class MainActivity extends AppCompatActivity {
         updateDownloadButtons();
     };
 
+    @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         if (savedInstanceState != null) {
@@ -1574,17 +1575,38 @@ public class MainActivity extends AppCompatActivity {
         });
         container.addView(darkModeCheck, darkParams);
 
-        TextView versionLabel = new TextView(this);
-        versionLabel.setText("Versión instalada: v" + BuildConfig.VERSION_NAME);
-        versionLabel.setTextSize(13f);
-        versionLabel.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-        LinearLayout.LayoutParams verParams = new LinearLayout.LayoutParams(
+        TextView versionCardTitle = new TextView(this);
+        versionCardTitle.setText("📱 Versión instalada: v" + BuildConfig.VERSION_NAME
+                + " (Compilación #" + BuildConfig.VERSION_CODE + ")");
+        versionCardTitle.setTextSize(13.5f);
+        versionCardTitle.setTypeface(versionCardTitle.getTypeface(), android.graphics.Typeface.BOLD);
+        versionCardTitle.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+
+        TextView githubRemoteLabel = new TextView(this);
+        githubRemoteLabel.setText("☁️ GitHub Releases: consultando última versión...");
+        githubRemoteLabel.setTextSize(12.5f);
+        githubRemoteLabel.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        LinearLayout.LayoutParams ghLabelParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
-        verParams.topMargin = (int) (14 * density);
-        verParams.leftMargin = (int) (6 * density);
-        container.addView(versionLabel, verParams);
+        ghLabelParams.topMargin = (int) (4 * density);
+
+        LinearLayout versionBox = new LinearLayout(this);
+        versionBox.setOrientation(LinearLayout.VERTICAL);
+        versionBox.setBackgroundResource(R.drawable.bg_stat_pill);
+        int boxPadH = (int) (14 * density);
+        int boxPadV = (int) (10 * density);
+        versionBox.setPadding(boxPadH, boxPadV, boxPadH, boxPadV);
+        versionBox.addView(versionCardTitle);
+        versionBox.addView(githubRemoteLabel, ghLabelParams);
+
+        LinearLayout.LayoutParams verBoxParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        verBoxParams.topMargin = (int) (14 * density);
+        container.addView(versionBox, verBoxParams);
 
         TextView checkUpdatesBtn = new TextView(this);
         checkUpdatesBtn.setText("🔄 Buscar actualizaciones en GitHub");
@@ -1601,10 +1623,37 @@ public class MainActivity extends AppCompatActivity {
         container.addView(checkUpdatesBtn, btnParams);
 
         AlertDialog settingsDialog = new AlertDialog.Builder(this)
-                .setTitle("⚙️ Opciones")
+                .setTitle("⚙️ Opciones  •  v" + BuildConfig.VERSION_NAME)
                 .setView(container)
                 .setPositiveButton("Listo", null)
                 .create();
+
+        GitHubUpdateChecker.checkForUpdates(BuildConfig.VERSION_NAME, new GitHubUpdateChecker.UpdateCheckCallback() {
+            @Override
+            public void onResult(GitHubUpdateChecker.ReleaseInfo releaseInfo) {
+                if (isFinishing() || isDestroyed() || !settingsDialog.isShowing()) {
+                    return;
+                }
+                String remoteTag = releaseInfo.getTagName().isEmpty()
+                        ? "v" + BuildConfig.VERSION_NAME
+                        : releaseInfo.getTagName();
+                if (releaseInfo.isNewer()) {
+                    githubRemoteLabel.setText("🚀 En GitHub: " + remoteTag + " (¡Nueva versión disponible!)");
+                    githubRemoteLabel.setTextColor(brandColor);
+                    checkUpdatesBtn.setText("⬇ Actualizar a " + remoteTag);
+                } else {
+                    githubRemoteLabel.setText("✅ En GitHub: " + remoteTag + " (Ya tienes la última versión)");
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed() || !settingsDialog.isShowing()) {
+                    return;
+                }
+                githubRemoteLabel.setText("⚠️ GitHub: " + message);
+            }
+        });
 
         checkUpdatesBtn.setOnClickListener(v -> {
             settingsDialog.dismiss();
@@ -1640,7 +1689,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                if ( isFinishing() || isDestroyed() || !manualCheck) {
+                if (isFinishing() || isDestroyed() || !manualCheck) {
                     return;
                 }
                 new AlertDialog.Builder(MainActivity.this)
@@ -1673,7 +1722,7 @@ public class MainActivity extends AppCompatActivity {
         StringBuilder msg = new StringBuilder();
         msg.append("Se encontró una nueva versión disponible: ")
                 .append(releaseInfo.getTagName())
-                .append(" (actual: v")
+                .append(" (instalada: v")
                 .append(BuildConfig.VERSION_NAME)
                 .append(").");
 
@@ -1691,27 +1740,37 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void downloadUpdateApk(GitHubUpdateChecker.ReleaseInfo releaseInfo) {
-        try {
-            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-            if (dm == null) {
+        Toast.makeText(this, "Preparando descarga de " + releaseInfo.getTagName() + "...", Toast.LENGTH_SHORT).show();
+        GitHubUpdateChecker.resolveApkDownloadUrl(releaseInfo, directDownloadUrl -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (directDownloadUrl == null || directDownloadUrl.isEmpty()) {
                 openUrlInBrowser(releaseInfo.getHtmlUrl());
                 return;
             }
-            String fileName = "TikSaver_" + releaseInfo.getTagName().replaceAll("[^a-zA-Z0-9._-]", "_") + ".apk";
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(releaseInfo.getApkDownloadUrl()))
-                    .setTitle("Actualización TikSaver " + releaseInfo.getTagName())
-                    .setDescription("Descargando nueva versión desde GitHub Releases")
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-                    .setMimeType("application/vnd.android.package-archive")
-                    .setAllowedOverMetered(true);
-            long id = dm.enqueue(request);
-            pendingDownloadIds.add(id);
-            pendingDownloadFolders.put(id, "Descargas");
-            Toast.makeText(this, "Descargando actualización " + releaseInfo.getTagName() + " en Descargas...", Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            openUrlInBrowser(releaseInfo.getHtmlUrl());
-        }
+            try {
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm == null) {
+                    openUrlInBrowser(releaseInfo.getHtmlUrl());
+                    return;
+                }
+                String fileName = "TikSaver_" + releaseInfo.getTagName().replaceAll("[^a-zA-Z0-9._-]", "_") + ".apk";
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(directDownloadUrl))
+                        .setTitle("Actualización TikSaver " + releaseInfo.getTagName())
+                        .setDescription("Descargando nueva versión desde GitHub Releases")
+                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                        .setMimeType("application/vnd.android.package-archive")
+                        .setAllowedOverMetered(true);
+                long id = dm.enqueue(request);
+                pendingDownloadIds.add(id);
+                pendingDownloadFolders.put(id, "Descargas");
+                Toast.makeText(this, "Descargando actualización " + releaseInfo.getTagName() + " en Descargas...", Toast.LENGTH_LONG).show();
+            } catch (Exception e) {
+                openUrlInBrowser(releaseInfo.getHtmlUrl());
+            }
+        });
     }
 
     private void openUrlInBrowser(String url) {

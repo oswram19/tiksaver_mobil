@@ -19,6 +19,7 @@ if (versionPropsFile.exists()) {
 var versionMajor = versionProps.getProperty("VERSION_MAJOR", "2").toIntOrNull() ?: 2
 var versionMinor = versionProps.getProperty("VERSION_MINOR", "0").toIntOrNull() ?: 0
 var appVersionCode = versionProps.getProperty("VERSION_CODE", "20").toIntOrNull() ?: 20
+val lastBuildTime = versionProps.getProperty("LAST_BUILD_TIME", "0").toLongOrNull() ?: 0L
 
 val isBuildingApk = gradle.startParameter.taskNames.any { taskName ->
     taskName.contains("assemble", ignoreCase = true) ||
@@ -26,7 +27,8 @@ val isBuildingApk = gradle.startParameter.taskNames.any { taskName ->
         taskName.contains("install", ignoreCase = true)
 }
 
-if (isBuildingApk) {
+val nowMs = System.currentTimeMillis()
+if (isBuildingApk && (nowMs - lastBuildTime) > 60_000L) {
     versionMinor += 1
     if (versionMinor >= 10) {
         versionMajor += 1
@@ -36,6 +38,7 @@ if (isBuildingApk) {
     versionProps.setProperty("VERSION_MAJOR", versionMajor.toString())
     versionProps.setProperty("VERSION_MINOR", versionMinor.toString())
     versionProps.setProperty("VERSION_CODE", appVersionCode.toString())
+    versionProps.setProperty("LAST_BUILD_TIME", nowMs.toString())
     versionPropsFile.outputStream().use { out ->
         versionProps.store(out, "Auto-incremented on APK build")
     }
@@ -64,6 +67,7 @@ android {
         buildConfigField("String", "RAPIDAPI_TIKTOK_URL", "\"https://tiktok-downloader27.p.rapidapi.com/tiktok\"")
         buildConfigField("String", "RAPIDAPI_TIKTOK_HOST", "\"tiktok-downloader27.p.rapidapi.com\"")
         buildConfigField("String", "RAPIDAPI_TIKTOK_KEY", "\"${localProperties.getProperty("rapidapi.tiktok.key", "")}\"")
+        buildConfigField("String", "GITHUB_TOKEN", "\"${localProperties.getProperty("github.token", "")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
