@@ -25,6 +25,7 @@ import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
@@ -150,6 +151,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean lastCompletedWasAudio = false;
     private int activeDownloadPercent = -1;
     private boolean lastStatusIsError = false;
+    private static boolean hasCheckedUpdatesOnStart = false;
     private boolean isDownloadReceiverRegistered;
     private BroadcastReceiver downloadReceiver;
     private String lastDetectedUrl = "";
@@ -238,6 +240,10 @@ public class MainActivity extends AppCompatActivity {
         radioQualitySd = findViewById(R.id.radioQualitySd);
         radioQualityWm = findViewById(R.id.radioQualityWm);
 
+        TextView headerTitle = findViewById(R.id.headerTitleText);
+        if (headerTitle != null) {
+            headerTitle.setText(getString(R.string.app_name) + " v" + BuildConfig.VERSION_NAME);
+        }
         ImageView historyButton = findViewById(R.id.historyButton);
         ImageView settingsButton = findViewById(R.id.settingsButton);
         if (settingsButton != null) {
@@ -388,6 +394,11 @@ public class MainActivity extends AppCompatActivity {
         applyLiveTheme(isDarkTheme);
 
         handleIntent(getIntent());
+
+        if (!hasCheckedUpdatesOnStart) {
+            hasCheckedUpdatesOnStart = true;
+            checkForAppUpdates(false);
+        }
     }
 
     @Override
@@ -1563,11 +1574,153 @@ public class MainActivity extends AppCompatActivity {
         });
         container.addView(darkModeCheck, darkParams);
 
-        new AlertDialog.Builder(this)
+        TextView versionLabel = new TextView(this);
+        versionLabel.setText("Versión instalada: v" + BuildConfig.VERSION_NAME);
+        versionLabel.setTextSize(13f);
+        versionLabel.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        LinearLayout.LayoutParams verParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        verParams.topMargin = (int) (14 * density);
+        verParams.leftMargin = (int) (6 * density);
+        container.addView(versionLabel, verParams);
+
+        TextView checkUpdatesBtn = new TextView(this);
+        checkUpdatesBtn.setText("🔄 Buscar actualizaciones en GitHub");
+        checkUpdatesBtn.setTextSize(13.5f);
+        checkUpdatesBtn.setTextColor(brandColor);
+        checkUpdatesBtn.setGravity(Gravity.CENTER);
+        checkUpdatesBtn.setBackgroundResource(R.drawable.bg_secondary_download_button);
+        int btnHeight = (int) (44 * density);
+        LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                btnHeight
+        );
+        btnParams.topMargin = (int) (10 * density);
+        container.addView(checkUpdatesBtn, btnParams);
+
+        AlertDialog settingsDialog = new AlertDialog.Builder(this)
                 .setTitle("⚙️ Opciones")
                 .setView(container)
                 .setPositiveButton("Listo", null)
-                .show();
+                .create();
+
+        checkUpdatesBtn.setOnClickListener(v -> {
+            settingsDialog.dismiss();
+            Toast.makeText(this, "Buscando actualizaciones en GitHub...", Toast.LENGTH_SHORT).show();
+            checkForAppUpdates(true);
+        });
+
+        settingsDialog.show();
+    }
+
+    private void checkForAppUpdates(boolean manualCheck) {
+        GitHubUpdateChecker.checkForUpdates(BuildConfig.VERSION_NAME, new GitHubUpdateChecker.UpdateCheckCallback() {
+            @Override
+            public void onResult(GitHubUpdateChecker.ReleaseInfo releaseInfo) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (releaseInfo.isNewer()) {
+                    showUpdateAvailableDialog(releaseInfo);
+                } else if (manualCheck) {
+                    String latestTag = releaseInfo.getTagName().isEmpty()
+                            ? "v" + BuildConfig.VERSION_NAME
+                            : releaseInfo.getTagName();
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("✅ App actualizada")
+                            .setMessage("Ya tienes la última versión instalada (v" + BuildConfig.VERSION_NAME
+                                    + ").\nÚltima versión en GitHub: " + latestTag)
+                            .setPositiveButton("Aceptar", null)
+                            .setNeutralButton("Ver en GitHub", (d, w) -> openUrlInBrowser(releaseInfo.getHtmlUrl()))
+                            .show();
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                if ( isFinishing() || isDestroyed() || !manualCheck) {
+                    return;
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Buscar actualizaciones")
+                        .setMessage(message + "\n\n¿Deseas abrir la página de versiones en GitHub directamente?")
+                        .setPositiveButton("Abrir GitHub", (d, w) -> openUrlInBrowser(GitHubUpdateChecker.RELEASES_WEB_URL))
+                        .setNegativeButton("Cerrar", null)
+                        .show();
+            }
+        });
+    }
+
+    private void showUpdateAvailableDialog(GitHubUpdateChecker.ReleaseInfo releaseInfo) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle("🚀 ¡Nueva versión disponible!")
+                .setMessage(buildUpdateDialogMessage(releaseInfo))
+                .setNegativeButton("Más tarde", null);
+
+        if (!releaseInfo.getApkDownloadUrl().isEmpty()) {
+            builder.setPositiveButton("⬇ Descargar APK", (d, w) -> downloadUpdateApk(releaseInfo));
+            builder.setNeutralButton("Ver en GitHub", (d, w) -> openUrlInBrowser(releaseInfo.getHtmlUrl()));
+        } else {
+            builder.setPositiveButton("🌐 Ir a GitHub Releases", (d, w) -> openUrlInBrowser(releaseInfo.getHtmlUrl()));
+        }
+
+        builder.show();
+    }
+
+    private String buildUpdateDialogMessage(GitHubUpdateChecker.ReleaseInfo releaseInfo) {
+        StringBuilder msg = new StringBuilder();
+        msg.append("Se encontró una nueva versión disponible: ")
+                .append(releaseInfo.getTagName())
+                .append(" (actual: v")
+                .append(BuildConfig.VERSION_NAME)
+                .append(").");
+
+        if (!releaseInfo.getTitle().isEmpty() && !releaseInfo.getTitle().equalsIgnoreCase(releaseInfo.getTagName())) {
+            msg.append("\n\n").append(releaseInfo.getTitle());
+        }
+        if (!releaseInfo.getNotes().isEmpty()) {
+            String notes = releaseInfo.getNotes();
+            if (notes.length() > 350) {
+                notes = notes.substring(0, 350) + "...";
+            }
+            msg.append("\n\nNovedades:\n").append(notes);
+        }
+        return msg.toString();
+    }
+
+    private void downloadUpdateApk(GitHubUpdateChecker.ReleaseInfo releaseInfo) {
+        try {
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) {
+                openUrlInBrowser(releaseInfo.getHtmlUrl());
+                return;
+            }
+            String fileName = "TikSaver_" + releaseInfo.getTagName().replaceAll("[^a-zA-Z0-9._-]", "_") + ".apk";
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(releaseInfo.getApkDownloadUrl()))
+                    .setTitle("Actualización TikSaver " + releaseInfo.getTagName())
+                    .setDescription("Descargando nueva versión desde GitHub Releases")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setAllowedOverMetered(true);
+            long id = dm.enqueue(request);
+            pendingDownloadIds.add(id);
+            pendingDownloadFolders.put(id, "Descargas");
+            Toast.makeText(this, "Descargando actualización " + releaseInfo.getTagName() + " en Descargas...", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            openUrlInBrowser(releaseInfo.getHtmlUrl());
+        }
+    }
+
+    private void openUrlInBrowser(String url) {
+        try {
+            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            startActivity(browserIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo abrir el navegador.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void startVideoDownload() {
