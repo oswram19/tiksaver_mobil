@@ -1,7 +1,10 @@
 package com.oswram.tiksaver_mobil;
 
 import java.net.URI;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 final class TikTokUrlValidator {
@@ -11,6 +14,14 @@ final class TikTokUrlValidator {
         SHORT_OR_UNKNOWN,
         INVALID
     }
+
+    private static final Set<String> TIKTOK_HOSTS = new HashSet<>(Arrays.asList(
+            "tiktok.com",
+            "www.tiktok.com",
+            "m.tiktok.com",
+            "vm.tiktok.com",
+            "vt.tiktok.com"
+    ));
 
     private static final int MAX_URL_LENGTH = 2048;
     private static final Pattern TIKTOK_VIDEO_PATH = Pattern.compile("^/@[^/]+/video/\\d+/?$", Pattern.CASE_INSENSITIVE);
@@ -22,8 +33,9 @@ final class TikTokUrlValidator {
     private TikTokUrlValidator() {
     }
 
+    @SuppressWarnings("unused")
     static String getValidationError(String rawUrl) {
-        if (rawUrl.isEmpty()) {
+        if (rawUrl == null || rawUrl.isEmpty()) {
             return "Pega un enlace para continuar.";
         }
 
@@ -63,13 +75,8 @@ final class TikTokUrlValidator {
 
             String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
             String path = uri.getPath() != null ? uri.getPath() : "";
-            boolean isTikTokHost = host.equals("tiktok.com")
-                    || host.equals("www.tiktok.com")
-                    || host.equals("m.tiktok.com")
-                    || host.equals("vm.tiktok.com")
-                    || host.equals("vt.tiktok.com");
 
-            if (!isTikTokHost) {
+            if (!TIKTOK_HOSTS.contains(host)) {
                 return LinkMediaType.INVALID;
             }
 
@@ -81,7 +88,7 @@ final class TikTokUrlValidator {
                 return LinkMediaType.VIDEO;
             }
 
-            boolean isShortHost = host.equals("vm.tiktok.com") || host.equals("vt.tiktok.com");
+            boolean isShortHost = "vm.tiktok.com".equals(host) || "vt.tiktok.com".equals(host);
             if (isShortHost
                     || TIKTOK_SHORT_LINK_PATH.matcher(path).matches()
                     || TIKTOK_REDIRECT_PATH.matcher(path).matches()) {

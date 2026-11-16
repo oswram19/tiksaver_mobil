@@ -45,8 +45,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
+import androidx.annotation.NonNull;
 
+import java.util.Objects;
+
+@SuppressWarnings({"IfCanBeSwitch", "ReassignedVariable", "ForLoopReplaceableByWhile", "StringValueOfMethod"})
 public class MainActivity extends AppCompatActivity {
     private enum VideoQuality {
         HD,
@@ -63,7 +68,6 @@ public class MainActivity extends AppCompatActivity {
     private TextView downloadVideoButton;
     private TextView downloadAudioButton;
     private TextView statusText;
-    private ImageView historyButton;
     private ProgressBar analysisProgressBar;
 
     // Video preview controls
@@ -78,7 +82,6 @@ public class MainActivity extends AppCompatActivity {
     private View imageSelectionContainer;
     private TextView imageSelectionCountText;
     private TextView selectAllImagesButton;
-    private RecyclerView imageSelectionRecyclerView;
     private ImageSelectionAdapter imageSelectionAdapter;
 
     // Creator & metadata
@@ -99,7 +102,6 @@ public class MainActivity extends AppCompatActivity {
 
     // Quality / size selector
     private View qualitySelectorContainer;
-    private RadioGroup qualityRadioGroup;
     private RadioButton radioQualityHd;
     private RadioButton radioQualitySd;
     private RadioButton radioQualityWm;
@@ -159,7 +161,7 @@ public class MainActivity extends AppCompatActivity {
         imageSelectionContainer = findViewById(R.id.imageSelectionContainer);
         imageSelectionCountText = findViewById(R.id.imageSelectionCountText);
         selectAllImagesButton = findViewById(R.id.selectAllImagesButton);
-        imageSelectionRecyclerView = findViewById(R.id.imageSelectionRecyclerView);
+        RecyclerView imageSelectionRecyclerView = findViewById(R.id.imageSelectionRecyclerView);
 
         // Metadata
         authorContainer = findViewById(R.id.authorContainer);
@@ -179,13 +181,13 @@ public class MainActivity extends AppCompatActivity {
 
         // Quality selector
         qualitySelectorContainer = findViewById(R.id.qualitySelectorContainer);
-        qualityRadioGroup = findViewById(R.id.qualityRadioGroup);
+        RadioGroup qualityRadioGroup = findViewById(R.id.qualityRadioGroup);
         radioQualityHd = findViewById(R.id.radioQualityHd);
         radioQualitySd = findViewById(R.id.radioQualitySd);
         radioQualityWm = findViewById(R.id.radioQualityWm);
 
-        historyButton = findViewById(R.id.historyButton);
-        downloadButton.setText("Analizar");
+        ImageView historyButton = findViewById(R.id.historyButton);
+        downloadButton.setText(R.string.analyze);
         downloadReceiver = createDownloadReceiver();
 
         imageSelectionAdapter = new ImageSelectionAdapter(this, this::updateImageSelectionUI);
@@ -272,7 +274,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) {
+    protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         handleIntent(intent);
@@ -355,7 +357,7 @@ public class MainActivity extends AppCompatActivity {
         String extractedUrl = extractUrl(text);
 
         if (!extractedUrl.isEmpty() && TikTokUrlValidator.isTikTokUrl(extractedUrl)) {
-            if (!extractedUrl.equals(lastDetectedUrl)) {
+            if (!Objects.equals(extractedUrl, lastDetectedUrl)) {
                 lastDetectedUrl = extractedUrl;
                 urlInput.setText(extractedUrl);
                 urlInput.setSelection(urlInput.getText().length());
@@ -393,13 +395,14 @@ public class MainActivity extends AppCompatActivity {
         return "Enlace de TikTok detectado. Pulsa Analizar para verificar si es imagen o video.";
     }
 
+    @SuppressLint("SetTextI18n")
     private void updateFormatPreviewFromUrl(String rawUrl) {
         if (formatInfoText == null) {
             return;
         }
         String trimmed = rawUrl == null ? "" : rawUrl.trim();
         if (trimmed.isEmpty()) {
-            formatInfoText.setText("MP4 HD / Imágenes JPG + audio");
+            formatInfoText.setText(R.string.format_default);
             return;
         }
 
@@ -424,10 +427,8 @@ public class MainActivity extends AppCompatActivity {
         if (startIndex < 0) {
             return "";
         }
-        int endIndex = text.indexOf(" ", startIndex);
-        if (endIndex < 0) {
-            endIndex = text.length();
-        }
+        int spaceIndex = text.indexOf(" ", startIndex);
+        int endIndex = spaceIndex < 0 ? text.length() : spaceIndex;
         return text.substring(startIndex, endIndex).trim();
     }
 
@@ -446,7 +447,7 @@ public class MainActivity extends AppCompatActivity {
         pasteButton.setEnabled(!isLoading);
         clearButton.setEnabled(true);
         downloadButton.setEnabled(true);
-        downloadButton.setText(isLoading ? "Cancelar" : "Analizar");
+        downloadButton.setText(isLoading ? R.string.cancel : R.string.analyze);
         refreshProgressBarState();
         updateDownloadButtons();
     }
@@ -466,6 +467,7 @@ public class MainActivity extends AppCompatActivity {
         viewModel.getVideoInfo().observe(this, this::setVideoInfo);
     }
 
+    @SuppressLint("SetTextI18n")
     private void setVideoInfo(VideoInfo info) {
         currentVideoInfo = info;
 
@@ -484,7 +486,7 @@ public class MainActivity extends AppCompatActivity {
             if (imageSelectionAdapter != null) {
                 imageSelectionAdapter.setImages(Collections.emptyList());
             }
-            downloadVideoButton.setText("Descargar video");
+            downloadVideoButton.setText(R.string.download_video);
             updateFormatPreviewFromUrl(urlInput != null ? urlInput.getText().toString() : "");
             updateDownloadButtons();
             return;
@@ -500,7 +502,7 @@ public class MainActivity extends AppCompatActivity {
                 : info.getAuthorName());
         String uniqueId = info.getAuthorUniqueId();
         if (uniqueId != null && !uniqueId.trim().isEmpty()) {
-            authorUniqueIdText.setText("@" + uniqueId);
+            authorUniqueIdText.setText(getString(R.string.author_handle_format, uniqueId));
             authorUniqueIdText.setVisibility(View.VISIBLE);
         } else {
             authorUniqueIdText.setVisibility(View.GONE);
@@ -562,6 +564,7 @@ public class MainActivity extends AppCompatActivity {
         updateDownloadButtons();
     }
 
+    @SuppressLint("SetTextI18n")
     private void setupQualityRadioButtons(VideoInfo info) {
         boolean hasHd = info.getHdVideoUrl() != null && !info.getHdVideoUrl().isEmpty();
         boolean hasSd = info.getSdVideoUrl() != null && !info.getSdVideoUrl().isEmpty();
@@ -699,7 +702,7 @@ public class MainActivity extends AppCompatActivity {
             return "0";
         }
         if (count < 1000) {
-            return String.valueOf(count);
+            return "" + count;
         }
         if (count < 1_000_000) {
             return String.format(Locale.US, "%.1fK", count / 1000.0d);
@@ -723,14 +726,15 @@ public class MainActivity extends AppCompatActivity {
         return String.format(Locale.US, "%.1f MB", mb);
     }
 
+    @SuppressLint("SetTextI18n")
     private void updateImageSelectionUI(int selectedCount, int totalCount) {
         if (imageSelectionCountText != null) {
-            imageSelectionCountText.setText(selectedCount + " de " + totalCount + " seleccionadas");
+            imageSelectionCountText.setText(getString(R.string.selected_images_count, selectedCount, totalCount));
         }
         if (selectAllImagesButton != null) {
             selectAllImagesButton.setText(imageSelectionAdapter != null && imageSelectionAdapter.isAllSelected()
-                    ? "Deseleccionar todas"
-                    : "Seleccionar todas");
+                    ? R.string.deselect_all
+                    : R.string.select_all);
         }
 
         if (currentVideoInfo != null && currentVideoInfo.isSlideshow()) {
@@ -739,14 +743,14 @@ public class MainActivity extends AppCompatActivity {
                 downloadVideoButton.setEnabled(false);
                 downloadVideoButton.setAlpha(0.65f);
                 downloadVideoButton.setText("Selecciona al menos 1 imagen");
-            } else if (selectedCount == totalCount) {
-                downloadVideoButton.setEnabled(allowDownloads);
-                downloadVideoButton.setAlpha(allowDownloads ? 1f : 0.65f);
-                downloadVideoButton.setText(totalCount == 1 ? "Descargar imagen" : "Descargar todas (" + totalCount + ")");
             } else {
                 downloadVideoButton.setEnabled(allowDownloads);
                 downloadVideoButton.setAlpha(allowDownloads ? 1f : 0.65f);
-                downloadVideoButton.setText("Descargar seleccionadas (" + selectedCount + ")");
+                if (selectedCount == totalCount) {
+                    downloadVideoButton.setText(totalCount == 1 ? "Descargar imagen" : "Descargar todas (" + totalCount + ")");
+                } else {
+                    downloadVideoButton.setText("Descargar seleccionadas (" + selectedCount + ")");
+                }
             }
         }
     }
@@ -955,7 +959,7 @@ public class MainActivity extends AppCompatActivity {
                 if (downloadId == activeDownloadId) {
                     showCompletedProgress();
                 }
-                setStatus("Descarga completada en " + (downloadFolder == null ? "la carpeta indicada" : downloadFolder) + ".", false);
+                setStatus("Descarga completada en " + Objects.requireNonNullElse(downloadFolder, "la carpeta indicada") + ".", false);
             } else if (status == DownloadManager.STATUS_FAILED) {
                 int reasonColumn = cursor.getColumnIndex(DownloadManager.COLUMN_REASON);
                 int reason = reasonColumn >= 0 ? cursor.getInt(reasonColumn) : 0;

@@ -2,6 +2,7 @@ package com.oswram.tiksaver_mobil;
 
 import com.google.gson.annotations.SerializedName;
 
+@SuppressWarnings("unused")
 public class TikWmAuthor {
     private String id;
     @SerializedName("unique_id")

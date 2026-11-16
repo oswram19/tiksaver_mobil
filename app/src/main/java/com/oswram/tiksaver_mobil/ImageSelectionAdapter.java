@@ -1,5 +1,6 @@
 package com.oswram.tiksaver_mobil;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
@@ -22,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@SuppressWarnings({"ReassignedVariable", "ForLoopReplaceableByWhile", "StringValueOfMethod"})
 public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAdapter.ViewHolder> {
     public interface OnSelectionChangedListener {
         void onSelectionChanged(int selectedCount, int totalCount);
@@ -37,12 +39,14 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
         this.listener = listener;
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void setImages(List<String> newUrls) {
         imageUrls.clear();
         selectedPositions.clear();
         if (newUrls != null) {
             imageUrls.addAll(newUrls);
-            for (int i = 0; i < imageUrls.size(); i++) {
+            int size = imageUrls.size();
+            for (int i = 0; i < size; i++) {
                 selectedPositions.add(i);
             }
         }
@@ -50,15 +54,18 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
         notifySelectionChanged();
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void selectAll() {
         selectedPositions.clear();
-        for (int i = 0; i < imageUrls.size(); i++) {
+        int size = imageUrls.size();
+        for (int i = 0; i < size; i++) {
             selectedPositions.add(i);
         }
         notifyDataSetChanged();
         notifySelectionChanged();
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void deselectAll() {
         selectedPositions.clear();
         notifyDataSetChanged();
@@ -73,6 +80,7 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
         return selectedPositions.size();
     }
 
+    @SuppressWarnings("unused")
     public int getTotalCount() {
         return imageUrls.size();
     }
@@ -118,12 +126,13 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
         return new ViewHolder(view);
     }
 
+    @SuppressLint("SetTextI18n")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         String url = imageUrls.get(position);
         boolean isSelected = selectedPositions.contains(position);
 
-        holder.indexBadge.setText(String.valueOf(position + 1));
+        holder.indexBadge.setText("" + (position + 1));
         holder.checkBox.setChecked(isSelected);
         holder.unselectedOverlay.setVisibility(isSelected ? View.GONE : View.VISIBLE);
 
@@ -146,7 +155,7 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
         return imageUrls.size();
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         final MaterialCardView card;
         final ImageView imageView;
         final View unselectedOverlay;

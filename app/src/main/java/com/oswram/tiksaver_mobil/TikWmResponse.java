@@ -1,5 +1,6 @@
 package com.oswram.tiksaver_mobil;
 
+@SuppressWarnings("unused")
 public class TikWmResponse {
     private Integer code;
     private String msg;

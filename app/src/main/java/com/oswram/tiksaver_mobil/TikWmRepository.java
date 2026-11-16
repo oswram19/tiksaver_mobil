@@ -1,5 +1,7 @@
 package com.oswram.tiksaver_mobil;
 
+import androidx.annotation.NonNull;
+
 import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -17,6 +19,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+@SuppressWarnings("IfCanBeSwitch")
 public class TikWmRepository {
     private static final Set<String> ALLOWED_HOSTS = new HashSet<>(Arrays.asList(
             "tiktok.com",
@@ -47,9 +50,9 @@ public class TikWmRepository {
 
         cancelActiveRequest();
         activeCall = apiService.analyzeVideo(trimmedUrl, 1);
-        activeCall.enqueue(new Callback<TikWmResponse>() {
+        activeCall.enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<TikWmResponse> call, Response<TikWmResponse> response) {
+            public void onResponse(@NonNull Call<TikWmResponse> call, @NonNull Response<TikWmResponse> response) {
                 if (!response.isSuccessful()) {
                     callback.onError(mapHttpError(response.code()));
                     return;
@@ -112,7 +115,7 @@ public class TikWmRepository {
             }
 
             @Override
-            public void onFailure(Call<TikWmResponse> call, Throwable throwable) {
+            public void onFailure(@NonNull Call<TikWmResponse> call, @NonNull Throwable throwable) {
                 if (call.isCanceled()) {
                     callback.onError("La solicitud fue cancelada.");
                     return;

@@ -7,6 +7,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import java.util.Objects;
+
 public class TikTokDownloadViewModel extends ViewModel {
     private final TikTokRepository tikTokRepository;
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
@@ -16,6 +18,7 @@ public class TikTokDownloadViewModel extends ViewModel {
     private int retryCount = 0;
     private static final int MAX_RETRIES = 2;
 
+    @SuppressWarnings("unused")
     public TikTokDownloadViewModel() {
         this(new TikTokRepository());
     }
@@ -42,7 +45,7 @@ public class TikTokDownloadViewModel extends ViewModel {
 
     private void analyzeVideo(String url, boolean isRetry) {
         if (!isRetry) {
-            if (Boolean.TRUE.equals(isLoading.getValue())) {
+            if (Objects.equals(isLoading.getValue(), Boolean.TRUE)) {
                 return;
             }
             retryCount = 0;
@@ -54,17 +57,21 @@ public class TikTokDownloadViewModel extends ViewModel {
             statusMessage.setValue(new UiMessage("Reintentando análisis (" + retryCount + "/" + MAX_RETRIES + ")...", false));
         } else {
             TikTokUrlValidator.LinkMediaType linkType = TikTokUrlValidator.detectLinkMediaType(url);
-            if (linkType == TikTokUrlValidator.LinkMediaType.IMAGE) {
-                statusMessage.setValue(new UiMessage("Enlace de imagen detectado. Analizando con TikWM...", false));
-            } else if (linkType == TikTokUrlValidator.LinkMediaType.VIDEO) {
-                statusMessage.setValue(new UiMessage("Enlace de video detectado. Analizando con TikWM...", false));
-            } else {
-                statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
+            switch (linkType) {
+                case IMAGE:
+                    statusMessage.setValue(new UiMessage("Enlace de imagen detectado. Analizando con TikWM...", false));
+                    break;
+                case VIDEO:
+                    statusMessage.setValue(new UiMessage("Enlace de video detectado. Analizando con TikWM...", false));
+                    break;
+                default:
+                    statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
+                    break;
             }
         }
         videoInfo.setValue(null);
 
-        tikTokRepository.analyzeTikTokLink(url, new RepositoryCallback<VideoInfo>() {
+        tikTokRepository.analyzeTikTokLink(url, new RepositoryCallback<>() {
             @Override
             public void onSuccess(VideoInfo data) {
                 retryCount = 0;
@@ -88,12 +95,11 @@ public class TikTokDownloadViewModel extends ViewModel {
                     retryHandler.postDelayed(() -> analyzeVideo(url, true), 2000); // Wait 2 seconds before retry
                     return;
                 }
-                
-                String finalMessage = message;
-                if (retryCount > 0) {
-                    finalMessage = "Error tras reintentar: " + message;
-                }
-                
+
+                final String finalMessage = retryCount > 0
+                        ? "Error tras reintentar: " + message
+                        : message;
+
                 statusMessage.postValue(new UiMessage(finalMessage, true));
                 isLoading.postValue(false);
             }
@@ -119,7 +125,7 @@ public class TikTokDownloadViewModel extends ViewModel {
         private final boolean isError;
 
         public UiMessage(String text, boolean isError) {
-            this.text = text;
+            this.text = Objects.requireNonNullElse(text, "");
             this.isError = isError;
         }
 

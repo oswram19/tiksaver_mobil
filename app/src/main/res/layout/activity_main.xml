@@ -35,7 +35,7 @@
                     android:layout_height="32dp"
                     android:background="@drawable/bg_logo_mark"
                     android:gravity="center"
-                    android:text="T"
+                    android:text="@string/logo_t"
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -45,7 +45,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:text="TikSave"
+                    android:text="@string/app_name"
                     android:textColor="@color/text_primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -56,7 +56,7 @@
                     android:layout_height="38dp"
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/bg_paste_button"
-                    android:contentDescription="Ver historial"
+                    android:contentDescription="@string/history_content_desc"
                     android:padding="8dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_history"
@@ -69,7 +69,7 @@
                     android:gravity="center"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
-                    android:text="ES"
+                    android:text="@string/lang_es"
                     android:textColor="@color/button_secondary_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -91,7 +91,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:lineSpacingExtra="2dp"
-                    android:text="TikTok Video Downloader"
+                    android:text="@string/hero_title"
                     android:textColor="@color/white"
                     android:textSize="40sp"
                     android:textStyle="bold" />
@@ -101,7 +101,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:gravity="center"
-                    android:text="Descarga videos propios o autorizados desde un enlace de TikTok"
+                    android:text="@string/hero_subtitle"
                     android:textColor="#FDEAF0"
                     android:textSize="17sp" />
 
@@ -126,7 +126,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Auto-detectar enlaces"
+                            android:text="@string/auto_detect_links"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -152,8 +152,9 @@
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
+                            android:autofillHints=""
                             android:background="@android:color/transparent"
-                            android:hint="Pega el enlace del video"
+                            android:hint="@string/input_hint"
                             android:inputType="textUri"
                             android:paddingStart="15dp"
                             android:paddingEnd="10dp"
@@ -168,7 +169,7 @@
                             android:layout_height="40dp"
                             android:layout_marginEnd="4dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="Limpiar"
+                            android:contentDescription="@string/clear_content_desc"
                             android:padding="10dp"
                             android:src="@drawable/ic_clear"
                             android:visibility="gone"
@@ -182,7 +183,7 @@
                             android:layout_marginEnd="6dp"
                             android:background="@drawable/bg_paste_button"
                             android:gravity="center"
-                            android:text="Pegar"
+                            android:text="@string/paste"
                             android:textColor="@color/button_secondary_text"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -197,7 +198,7 @@
                         android:gravity="center_vertical"
                         android:paddingStart="15dp"
                         android:paddingEnd="15dp"
-                        android:text="MP4 HD / Imágenes JPG + audio"
+                        android:text="@string/format_default"
                         android:textColor="@color/text_secondary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -209,7 +210,7 @@
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_dark_button"
                         android:gravity="center"
-                        android:text="Descargar"
+                        android:text="@string/download"
                         android:textColor="@color/button_primary_text"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -246,7 +247,7 @@
                             android:id="@+id/coverImageView"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:contentDescription="Portada del video"
+                            android:contentDescription="@string/cover_content_desc"
                             android:scaleType="centerCrop" />
 
                         <VideoView
@@ -280,7 +281,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="▶"
+                                android:text="@string/play_symbol"
                                 android:textColor="@color/tik_brand"
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
@@ -289,7 +290,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
-                                android:text="Vista previa"
+                                android:text="@string/preview"
                                 android:textColor="@color/button_secondary_text"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -305,7 +306,7 @@
                             android:gravity="center"
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
-                            android:text="✕ Cerrar"
+                            android:text="@string/close_preview"
                             android:textColor="@color/white"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -346,7 +347,7 @@
                                 android:gravity="center"
                                 android:paddingStart="12dp"
                                 android:paddingEnd="12dp"
-                                android:text="Deseleccionar todas"
+                                android:text="@string/deselect_all"
                                 android:textColor="@color/button_secondary_text"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -375,7 +376,7 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:background="@drawable/bg_logo_mark"
-                            android:contentDescription="Avatar del creador"
+                            android:contentDescription="@string/author_avatar_desc"
                             android:scaleType="centerCrop" />
 
                         <LinearLayout
@@ -501,7 +502,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="6dp"
-                            android:text="Selecciona la calidad / tamaño:"
+                            android:text="@string/quality_selector_title"
                             android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -522,7 +523,7 @@
                                 android:checked="true"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="12dp"
-                                android:text="HD Sin marca de agua"
+                                android:text="@string/quality_hd"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp" />
 
@@ -535,7 +536,7 @@
                                 android:buttonTint="@color/tik_brand"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="12dp"
-                                android:text="Estándar Sin marca de agua"
+                                android:text="@string/quality_sd"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp" />
 
@@ -547,7 +548,7 @@
                                 android:buttonTint="@color/tik_brand"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="12dp"
-                                android:text="Con marca de agua (Original)"
+                                android:text="@string/quality_wm"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp" />
                         </RadioGroup>
@@ -561,7 +562,7 @@
                         android:background="@drawable/bg_dark_button"
                         android:enabled="false"
                         android:gravity="center"
-                        android:text="Descargar video"
+                        android:text="@string/download_video"
                         android:textColor="@color/button_primary_text"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -574,7 +575,7 @@
                         android:background="@drawable/bg_paste_button"
                         android:enabled="false"
                         android:gravity="center"
-                        android:text="Descargar audio"
+                        android:text="@string/download_audio"
                         android:textColor="@color/button_secondary_text"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -585,7 +586,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:gravity="center"
-                    android:text="Usa TikSave únicamente con contenido propio, autorizado o permitido."
+                    android:text="@string/legal_disclaimer"
                     android:textColor="#FDEAF0"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -620,7 +621,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="¿Cómo funciona?"
+                    android:text="@string/how_it_works_title"
                     android:textColor="@color/text_primary"
                     android:textSize="28sp"
                     android:textStyle="bold" />
@@ -629,7 +630,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:text="1. Copia el enlace del video permitido en TikTok.\n2. Pégalo en el campo superior.\n3. Toca Descargar y guarda el archivo."
+                    android:text="@string/how_it_works_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="16sp" />
             </LinearLayout>
