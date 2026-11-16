@@ -82,9 +82,9 @@
                 android:gravity="center"
                 android:orientation="vertical"
                 android:paddingStart="18dp"
-                android:paddingTop="58dp"
+                android:paddingTop="28dp"
                 android:paddingEnd="18dp"
-                android:paddingBottom="62dp">
+                android:paddingBottom="34dp">
 
                 <TextView
                     android:layout_width="match_parent"
@@ -93,26 +93,26 @@
                     android:lineSpacingExtra="2dp"
                     android:text="@string/hero_title"
                     android:textColor="@color/white"
-                    android:textSize="40sp"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:text="@string/hero_subtitle"
                     android:textColor="#FDEAF0"
-                    android:textSize="17sp" />
+                    android:textSize="14sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="30dp"
+                    android:layout_marginTop="20dp"
                     android:background="@drawable/bg_white_card"
-                    android:elevation="10dp"
+                    android:elevation="6dp"
                     android:orientation="vertical"
-                    android:padding="10dp">
+                    android:padding="12dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -236,12 +236,16 @@
                         android:textSize="13sp"
                         tools:text="Listo para descargar." />
 
-                    <FrameLayout
+                    <com.google.android.material.card.MaterialCardView
                         android:id="@+id/videoPreviewContainer"
                         android:layout_width="match_parent"
                         android:layout_height="220dp"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_dark_button">
+                        android:layout_marginTop="12dp"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/line_divider"
+                        app:cardBackgroundColor="@color/button_secondary_bg">
 
                         <ImageView
                             android:id="@+id/coverImageView"
@@ -311,7 +315,7 @@
                             android:textSize="12sp"
                             android:textStyle="bold"
                             android:visibility="gone" />
-                    </FrameLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
                         android:id="@+id/imageSelectionContainer"
@@ -440,17 +444,17 @@
                         android:id="@+id/statsContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_input"
+                        android:layout_marginTop="10dp"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="8dp">
+                        android:orientation="horizontal">
 
                         <TextView
                             android:id="@+id/statsLikesText"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="32dp"
                             android:layout_weight="1"
+                            android:layout_marginEnd="3dp"
+                            android:background="@drawable/bg_stat_pill"
                             android:gravity="center"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
@@ -460,8 +464,11 @@
                         <TextView
                             android:id="@+id/statsCommentsText"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="32dp"
                             android:layout_weight="1"
+                            android:layout_marginStart="2dp"
+                            android:layout_marginEnd="2dp"
+                            android:background="@drawable/bg_stat_pill"
                             android:gravity="center"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
@@ -471,8 +478,11 @@
                         <TextView
                             android:id="@+id/statsSharesText"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="32dp"
                             android:layout_weight="1"
+                            android:layout_marginStart="2dp"
+                            android:layout_marginEnd="2dp"
+                            android:background="@drawable/bg_stat_pill"
                             android:gravity="center"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
@@ -482,8 +492,10 @@
                         <TextView
                             android:id="@+id/statsViewsText"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="32dp"
                             android:layout_weight="1"
+                            android:layout_marginStart="3dp"
+                            android:background="@drawable/bg_stat_pill"
                             android:gravity="center"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
@@ -516,12 +528,12 @@
                             <RadioButton
                                 android:id="@+id/radioQualityHd"
                                 android:layout_width="match_parent"
-                                android:layout_height="42dp"
-                                android:layout_marginBottom="4dp"
+                                android:layout_height="46dp"
+                                android:layout_marginBottom="6dp"
                                 android:background="@drawable/bg_input"
                                 android:buttonTint="@color/tik_brand"
                                 android:checked="true"
-                                android:paddingStart="8dp"
+                                android:paddingStart="12dp"
                                 android:paddingEnd="12dp"
                                 android:text="@string/quality_hd"
                                 android:textColor="@color/text_primary"
@@ -530,11 +542,11 @@
                             <RadioButton
                                 android:id="@+id/radioQualitySd"
                                 android:layout_width="match_parent"
-                                android:layout_height="42dp"
-                                android:layout_marginBottom="4dp"
+                                android:layout_height="46dp"
+                                android:layout_marginBottom="6dp"
                                 android:background="@drawable/bg_input"
                                 android:buttonTint="@color/tik_brand"
-                                android:paddingStart="8dp"
+                                android:paddingStart="12dp"
                                 android:paddingEnd="12dp"
                                 android:text="@string/quality_sd"
                                 android:textColor="@color/text_primary"
@@ -543,10 +555,10 @@
                             <RadioButton
                                 android:id="@+id/radioQualityWm"
                                 android:layout_width="match_parent"
-                                android:layout_height="42dp"
+                                android:layout_height="46dp"
                                 android:background="@drawable/bg_input"
                                 android:buttonTint="@color/tik_brand"
-                                android:paddingStart="8dp"
+                                android:paddingStart="12dp"
                                 android:paddingEnd="12dp"
                                 android:text="@string/quality_wm"
                                 android:textColor="@color/text_primary"
