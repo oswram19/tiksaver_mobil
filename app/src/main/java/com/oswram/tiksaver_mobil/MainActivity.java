@@ -219,6 +219,13 @@ public class MainActivity extends AppCompatActivity {
         authorUniqueIdText = findViewById(R.id.authorUniqueIdText);
         durationBadgeText = findViewById(R.id.durationBadgeText);
         titleText = findViewById(R.id.titleText);
+        titleText.setOnClickListener(v -> {
+            if (titleText.getMaxLines() == 2) {
+                titleText.setMaxLines(Integer.MAX_VALUE);
+            } else {
+                titleText.setMaxLines(2);
+            }
+        });
         createDateText = findViewById(R.id.createDateText);
 
         // Stats
@@ -871,6 +878,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
+        titleText.setMaxLines(2);
         titleText.setVisibility(View.VISIBLE);
         titleText.setText(info.getTitle());
         String formattedDate = formatCreateTime(info.getCreateTime());
