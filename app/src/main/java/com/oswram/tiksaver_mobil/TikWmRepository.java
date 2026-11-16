@@ -82,11 +82,16 @@ public class TikWmRepository {
                     VideoInfo videoInfo = createBaseVideoInfo(data);
                     videoInfo.setThumbnailUrl(imageUrls.get(0));
                     videoInfo.setImageUrls(imageUrls);
+                    videoInfo.setAudioUrl(pickFirstHttps(data.getMusic()));
                     callback.onSuccess(videoInfo);
                     return;
                 }
 
-                String finalVideoUrl = pickFirstHttps(data.getHdPlay(), data.getPlay(), data.getWmPlay());
+                String hdUrl = pickFirstHttps(data.getHdPlay());
+                String sdUrl = pickFirstHttps(data.getPlay());
+                String wmUrl = pickFirstHttps(data.getWmPlay());
+
+                String finalVideoUrl = !hdUrl.isEmpty() ? hdUrl : (!sdUrl.isEmpty() ? sdUrl : wmUrl);
                 if (finalVideoUrl.isEmpty()) {
                     callback.onError("No se encontró una URL de descarga de video disponible.");
                     return;
@@ -95,6 +100,12 @@ public class TikWmRepository {
                 VideoInfo videoInfo = createBaseVideoInfo(data);
                 videoInfo.setThumbnailUrl(pickFirstHttps(data.getCover(), data.getOriginCover()));
                 videoInfo.setVideoUrl(finalVideoUrl);
+                videoInfo.setHdVideoUrl(hdUrl);
+                videoInfo.setHdSize(data.getHdSize());
+                videoInfo.setSdVideoUrl(sdUrl);
+                videoInfo.setSdSize(data.getSize());
+                videoInfo.setWmVideoUrl(wmUrl);
+                videoInfo.setWmSize(data.getWmSize());
                 videoInfo.setAudioUrl(pickFirstHttps(data.getMusic()));
 
                 callback.onSuccess(videoInfo);
@@ -243,14 +254,23 @@ public class TikWmRepository {
         VideoInfo videoInfo = new VideoInfo();
         videoInfo.setTitle(normalizeTitle(data.getTitle()));
         videoInfo.setDurationSeconds(data.getDuration());
+        videoInfo.setLikesCount(data.getDiggCount());
+        videoInfo.setCommentsCount(data.getCommentCount());
+        videoInfo.setSharesCount(data.getShareCount());
+        videoInfo.setViewsCount(data.getPlayCount());
+        videoInfo.setCreateTime(data.getCreateTime());
 
         TikWmAuthor author = data.getAuthor();
         if (author != null) {
             String nickname = safeTrim(author.getNickname());
             String uniqueId = safeTrim(author.getUniqueId());
             videoInfo.setAuthorName(!nickname.isEmpty() ? nickname : uniqueId);
+            videoInfo.setAuthorUniqueId(uniqueId);
+            videoInfo.setAuthorAvatarUrl(pickFirstHttps(author.getAvatar()));
         } else {
             videoInfo.setAuthorName("");
+            videoInfo.setAuthorUniqueId("");
+            videoInfo.setAuthorAvatarUrl("");
         }
 
         return videoInfo;

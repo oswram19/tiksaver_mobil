@@ -7,17 +7,21 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.app.DownloadManager;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.FrameLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,9 +30,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -39,20 +48,63 @@ import java.util.Set;
 import android.content.BroadcastReceiver;
 
 public class MainActivity extends AppCompatActivity {
+    private enum VideoQuality {
+        HD,
+        SD,
+        WATERMARK
+    }
+
     private EditText urlInput;
     private ImageView clearButton;
     private androidx.appcompat.widget.SwitchCompat autoPasteSwitch;
     private TextView pasteButton;
+    private TextView formatInfoText;
     private TextView downloadButton;
     private TextView downloadVideoButton;
     private TextView downloadAudioButton;
     private TextView statusText;
     private ImageView historyButton;
     private ProgressBar analysisProgressBar;
+
+    // Video preview controls
+    private FrameLayout videoPreviewContainer;
     private ImageView coverImageView;
+    private VideoView previewVideoView;
+    private ProgressBar previewProgressBar;
+    private View playPreviewOverlay;
+    private TextView closePreviewButton;
+
+    // Image selection gallery
+    private View imageSelectionContainer;
+    private TextView imageSelectionCountText;
+    private TextView selectAllImagesButton;
+    private RecyclerView imageSelectionRecyclerView;
+    private ImageSelectionAdapter imageSelectionAdapter;
+
+    // Creator & metadata
+    private View authorContainer;
+    private ImageView authorAvatarImageView;
+    private TextView authorNameText;
+    private TextView authorUniqueIdText;
+    private TextView durationBadgeText;
     private TextView titleText;
-    private TextView authorText;
-    private TextView durationText;
+    private TextView createDateText;
+
+    // Engagement stats
+    private View statsContainer;
+    private TextView statsLikesText;
+    private TextView statsCommentsText;
+    private TextView statsSharesText;
+    private TextView statsViewsText;
+
+    // Quality / size selector
+    private View qualitySelectorContainer;
+    private RadioGroup qualityRadioGroup;
+    private RadioButton radioQualityHd;
+    private RadioButton radioQualitySd;
+    private RadioButton radioQualityWm;
+    private VideoQuality selectedVideoQuality = VideoQuality.HD;
+
     private TikTokDownloadViewModel viewModel;
     private final AndroidVideoDownloader videoDownloader = new AndroidVideoDownloader();
     private final Set<Long> pendingDownloadIds = new HashSet<>();
@@ -88,18 +140,79 @@ public class MainActivity extends AppCompatActivity {
         clearButton = findViewById(R.id.clearButton);
         autoPasteSwitch = findViewById(R.id.autoPasteSwitch);
         pasteButton = findViewById(R.id.pasteButton);
+        formatInfoText = findViewById(R.id.formatInfoText);
         downloadButton = findViewById(R.id.downloadButton);
         downloadVideoButton = findViewById(R.id.downloadVideoButton);
         downloadAudioButton = findViewById(R.id.downloadAudioButton);
         statusText = findViewById(R.id.statusText);
         analysisProgressBar = findViewById(R.id.analysisProgressBar);
+
+        // Video preview
+        videoPreviewContainer = findViewById(R.id.videoPreviewContainer);
         coverImageView = findViewById(R.id.coverImageView);
+        previewVideoView = findViewById(R.id.previewVideoView);
+        previewProgressBar = findViewById(R.id.previewProgressBar);
+        playPreviewOverlay = findViewById(R.id.playPreviewOverlay);
+        closePreviewButton = findViewById(R.id.closePreviewButton);
+
+        // Image selection
+        imageSelectionContainer = findViewById(R.id.imageSelectionContainer);
+        imageSelectionCountText = findViewById(R.id.imageSelectionCountText);
+        selectAllImagesButton = findViewById(R.id.selectAllImagesButton);
+        imageSelectionRecyclerView = findViewById(R.id.imageSelectionRecyclerView);
+
+        // Metadata
+        authorContainer = findViewById(R.id.authorContainer);
+        authorAvatarImageView = findViewById(R.id.authorAvatarImageView);
+        authorNameText = findViewById(R.id.authorNameText);
+        authorUniqueIdText = findViewById(R.id.authorUniqueIdText);
+        durationBadgeText = findViewById(R.id.durationBadgeText);
         titleText = findViewById(R.id.titleText);
-        authorText = findViewById(R.id.authorText);
-        durationText = findViewById(R.id.durationText);
+        createDateText = findViewById(R.id.createDateText);
+
+        // Stats
+        statsContainer = findViewById(R.id.statsContainer);
+        statsLikesText = findViewById(R.id.statsLikesText);
+        statsCommentsText = findViewById(R.id.statsCommentsText);
+        statsSharesText = findViewById(R.id.statsSharesText);
+        statsViewsText = findViewById(R.id.statsViewsText);
+
+        // Quality selector
+        qualitySelectorContainer = findViewById(R.id.qualitySelectorContainer);
+        qualityRadioGroup = findViewById(R.id.qualityRadioGroup);
+        radioQualityHd = findViewById(R.id.radioQualityHd);
+        radioQualitySd = findViewById(R.id.radioQualitySd);
+        radioQualityWm = findViewById(R.id.radioQualityWm);
+
         historyButton = findViewById(R.id.historyButton);
         downloadButton.setText("Analizar");
         downloadReceiver = createDownloadReceiver();
+
+        imageSelectionAdapter = new ImageSelectionAdapter(this, this::updateImageSelectionUI);
+        imageSelectionRecyclerView.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        imageSelectionRecyclerView.setAdapter(imageSelectionAdapter);
+
+        selectAllImagesButton.setOnClickListener(v -> {
+            if (imageSelectionAdapter.isAllSelected()) {
+                imageSelectionAdapter.deselectAll();
+            } else {
+                imageSelectionAdapter.selectAll();
+            }
+        });
+
+        playPreviewOverlay.setOnClickListener(v -> startVideoPreview());
+        closePreviewButton.setOnClickListener(v -> stopVideoPreview());
+
+        qualityRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == R.id.radioQualityHd) {
+                selectedVideoQuality = VideoQuality.HD;
+            } else if (checkedId == R.id.radioQualitySd) {
+                selectedVideoQuality = VideoQuality.SD;
+            } else if (checkedId == R.id.radioQualityWm) {
+                selectedVideoQuality = VideoQuality.WATERMARK;
+            }
+            updateDownloadButtons();
+        });
 
         viewModel = new ViewModelProvider(this).get(TikTokDownloadViewModel.class);
         observeViewModel();
@@ -111,6 +224,9 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 clearButton.setVisibility(s.length() > 0 ? ImageView.VISIBLE : ImageView.GONE);
+                if (currentVideoInfo == null) {
+                    updateFormatPreviewFromUrl(s.toString());
+                }
             }
 
             @Override
@@ -121,6 +237,7 @@ public class MainActivity extends AppCompatActivity {
             if (isLoading) {
                 viewModel.cancelAnalysis();
             }
+            stopVideoPreview();
             urlInput.setText("");
             setVideoInfo(null);
             setStatus("Listo para descargar.", false);
@@ -170,6 +287,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        stopVideoPreview();
+        super.onPause();
+    }
+
+    @Override
     protected void onStart() {
         super.onStart();
         registerDownloadReceiver();
@@ -177,6 +300,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
+        stopVideoPreview();
         stopDownloadProgressTracking();
         unregisterDownloadReceiver();
         super.onStop();
@@ -208,7 +332,7 @@ public class MainActivity extends AppCompatActivity {
 
         urlInput.setText(extractedUrl);
         urlInput.setSelection(urlInput.getText().length());
-        setStatus("Enlace detectado. Pulsa Analizar para continuar.", false);
+        setStatus(buildDetectedLinkStatus(extractedUrl), false);
     }
 
     private void checkClipboardForUrl() {
@@ -235,7 +359,7 @@ public class MainActivity extends AppCompatActivity {
                 lastDetectedUrl = extractedUrl;
                 urlInput.setText(extractedUrl);
                 urlInput.setSelection(urlInput.getText().length());
-                setStatus("Enlace de TikTok detectado automáticamente.", false);
+                setStatus(buildDetectedLinkStatus(extractedUrl), false);
                 analyzeVideo();
             }
         }
@@ -252,9 +376,42 @@ public class MainActivity extends AppCompatActivity {
             if (!extractedUrl.isEmpty() && TikTokUrlValidator.isTikTokUrl(extractedUrl)) {
                 urlInput.setText(extractedUrl);
                 urlInput.setSelection(urlInput.getText().length());
-                setStatus("Enlace compartido cargado.", false);
+                setStatus(buildDetectedLinkStatus(extractedUrl), false);
                 analyzeVideo();
             }
+        }
+    }
+
+    private String buildDetectedLinkStatus(String url) {
+        TikTokUrlValidator.LinkMediaType type = TikTokUrlValidator.detectLinkMediaType(url);
+        if (type == TikTokUrlValidator.LinkMediaType.IMAGE) {
+            return "Enlace de imagen/galería detectado. Pulsa Analizar para continuar.";
+        }
+        if (type == TikTokUrlValidator.LinkMediaType.VIDEO) {
+            return "Enlace de video detectado. Pulsa Analizar para continuar.";
+        }
+        return "Enlace de TikTok detectado. Pulsa Analizar para verificar si es imagen o video.";
+    }
+
+    private void updateFormatPreviewFromUrl(String rawUrl) {
+        if (formatInfoText == null) {
+            return;
+        }
+        String trimmed = rawUrl == null ? "" : rawUrl.trim();
+        if (trimmed.isEmpty()) {
+            formatInfoText.setText("MP4 HD / Imágenes JPG + audio");
+            return;
+        }
+
+        TikTokUrlValidator.LinkMediaType type = TikTokUrlValidator.detectLinkMediaType(trimmed);
+        if (type == TikTokUrlValidator.LinkMediaType.IMAGE) {
+            formatInfoText.setText("Enlace detectado: Imagen / Galería (JPG)");
+        } else if (type == TikTokUrlValidator.LinkMediaType.VIDEO) {
+            formatInfoText.setText("Enlace detectado: Video (MP4 HD + audio)");
+        } else if (type == TikTokUrlValidator.LinkMediaType.SHORT_OR_UNKNOWN) {
+            formatInfoText.setText("Enlace corto: se verificará tipo al analizar");
+        } else {
+            formatInfoText.setText("MP4 HD / Imágenes JPG + audio");
         }
     }
 
@@ -314,60 +471,326 @@ public class MainActivity extends AppCompatActivity {
 
         if (info == null) {
             titleText.setText("");
-            authorText.setText("");
-            durationText.setText("");
+            createDateText.setText("");
+            authorContainer.setVisibility(View.GONE);
+            statsContainer.setVisibility(View.GONE);
+            qualitySelectorContainer.setVisibility(View.GONE);
+            videoPreviewContainer.setVisibility(View.VISIBLE);
+            coverImageView.setVisibility(View.VISIBLE);
             coverImageView.setImageDrawable(null);
+            playPreviewOverlay.setVisibility(View.GONE);
+            stopVideoPreview();
+            imageSelectionContainer.setVisibility(View.GONE);
+            if (imageSelectionAdapter != null) {
+                imageSelectionAdapter.setImages(Collections.emptyList());
+            }
             downloadVideoButton.setText("Descargar video");
+            updateFormatPreviewFromUrl(urlInput != null ? urlInput.getText().toString() : "");
             updateDownloadButtons();
             return;
         }
 
         titleText.setText(info.getTitle());
-        authorText.setText(info.getAuthorName() == null || info.getAuthorName().trim().isEmpty()
-                ? "Autor: no disponible"
-                : "Autor: " + info.getAuthorName());
-        durationText.setText(formatDuration(info.getDurationSeconds()));
+        createDateText.setText(formatCreateTime(info.getCreateTime()));
 
-        String coverUrl = info.getThumbnailUrl();
-        if (coverUrl == null || coverUrl.trim().isEmpty()) {
-            coverImageView.setImageDrawable(null);
+        // Author details
+        authorContainer.setVisibility(View.VISIBLE);
+        authorNameText.setText(info.getAuthorName() == null || info.getAuthorName().trim().isEmpty()
+                ? "Creador no disponible"
+                : info.getAuthorName());
+        String uniqueId = info.getAuthorUniqueId();
+        if (uniqueId != null && !uniqueId.trim().isEmpty()) {
+            authorUniqueIdText.setText("@" + uniqueId);
+            authorUniqueIdText.setVisibility(View.VISIBLE);
         } else {
-            Glide.with(this).load(coverUrl).into(coverImageView);
+            authorUniqueIdText.setVisibility(View.GONE);
         }
 
-        if (info.isSlideshow()) {
-            downloadVideoButton.setText("Descargar imágenes");
+        String avatarUrl = info.getAuthorAvatarUrl();
+        if (avatarUrl != null && !avatarUrl.trim().isEmpty()) {
+            Glide.with(this).load(avatarUrl).circleCrop().into(authorAvatarImageView);
         } else {
-            downloadVideoButton.setText("Descargar video");
+            authorAvatarImageView.setImageResource(R.drawable.bg_logo_mark);
+        }
+
+        // Stats
+        statsContainer.setVisibility(View.VISIBLE);
+        statsLikesText.setText("❤️ " + formatCount(info.getLikesCount()));
+        statsCommentsText.setText("💬 " + formatCount(info.getCommentsCount()));
+        statsSharesText.setText("🔁 " + formatCount(info.getSharesCount()));
+        statsViewsText.setText("▶️ " + formatCount(info.getViewsCount()));
+
+        if (info.isSlideshow()) {
+            int imageCount = info.getImageUrls().size();
+            videoPreviewContainer.setVisibility(View.GONE);
+            qualitySelectorContainer.setVisibility(View.GONE);
+            stopVideoPreview();
+
+            imageSelectionContainer.setVisibility(View.VISIBLE);
+            imageSelectionAdapter.setImages(info.getImageUrls());
+
+            durationBadgeText.setText(imageCount == 1 ? "1 foto" : imageCount + " fotos");
+
+            if (formatInfoText != null) {
+                formatInfoText.setText(imageCount == 1
+                        ? "Tipo verificado: Imagen (1 foto JPG)"
+                        : "Tipo verificado: Galería (" + imageCount + " imágenes JPG)");
+            }
+        } else {
+            imageSelectionContainer.setVisibility(View.GONE);
+            videoPreviewContainer.setVisibility(View.VISIBLE);
+            qualitySelectorContainer.setVisibility(View.VISIBLE);
+            playPreviewOverlay.setVisibility(View.VISIBLE);
+            stopVideoPreview();
+
+            durationBadgeText.setText(formatDuration(info.getDurationSeconds()));
+
+            String coverUrl = info.getThumbnailUrl();
+            if (coverUrl == null || coverUrl.trim().isEmpty()) {
+                coverImageView.setImageDrawable(null);
+            } else {
+                Glide.with(this).load(coverUrl).into(coverImageView);
+            }
+
+            setupQualityRadioButtons(info);
+
+            if (formatInfoText != null) {
+                formatInfoText.setText("Tipo verificado: Video (MP4 HD + audio)");
+            }
         }
 
         updateDownloadButtons();
     }
 
+    private void setupQualityRadioButtons(VideoInfo info) {
+        boolean hasHd = info.getHdVideoUrl() != null && !info.getHdVideoUrl().isEmpty();
+        boolean hasSd = info.getSdVideoUrl() != null && !info.getSdVideoUrl().isEmpty();
+        boolean hasWm = info.getWmVideoUrl() != null && !info.getWmVideoUrl().isEmpty();
+
+        radioQualityHd.setVisibility(hasHd ? View.VISIBLE : View.GONE);
+        if (hasHd) {
+            String sizeStr = formatFileSize(info.getHdSize());
+            radioQualityHd.setText("HD Sin marca de agua" + (sizeStr.isEmpty() ? "" : " (" + sizeStr + ")"));
+        }
+
+        radioQualitySd.setVisibility(hasSd ? View.VISIBLE : View.GONE);
+        if (hasSd) {
+            String sizeStr = formatFileSize(info.getSdSize());
+            radioQualitySd.setText("Estándar Sin marca de agua" + (sizeStr.isEmpty() ? "" : " (" + sizeStr + ")"));
+        }
+
+        radioQualityWm.setVisibility(hasWm ? View.VISIBLE : View.GONE);
+        if (hasWm) {
+            String sizeStr = formatFileSize(info.getWmSize());
+            radioQualityWm.setText("Con marca de agua (Original)" + (sizeStr.isEmpty() ? "" : " (" + sizeStr + ")"));
+        }
+
+        if (hasHd) {
+            radioQualityHd.setChecked(true);
+            selectedVideoQuality = VideoQuality.HD;
+        } else if (hasSd) {
+            radioQualitySd.setChecked(true);
+            selectedVideoQuality = VideoQuality.SD;
+        } else if (hasWm) {
+            radioQualityWm.setChecked(true);
+            selectedVideoQuality = VideoQuality.WATERMARK;
+        }
+    }
+
+    private String getSelectedVideoUrl() {
+        if (currentVideoInfo == null) {
+            return "";
+        }
+        if (selectedVideoQuality == VideoQuality.HD && currentVideoInfo.getHdVideoUrl() != null && !currentVideoInfo.getHdVideoUrl().isEmpty()) {
+            return currentVideoInfo.getHdVideoUrl();
+        }
+        if (selectedVideoQuality == VideoQuality.SD && currentVideoInfo.getSdVideoUrl() != null && !currentVideoInfo.getSdVideoUrl().isEmpty()) {
+            return currentVideoInfo.getSdVideoUrl();
+        }
+        if (selectedVideoQuality == VideoQuality.WATERMARK && currentVideoInfo.getWmVideoUrl() != null && !currentVideoInfo.getWmVideoUrl().isEmpty()) {
+            return currentVideoInfo.getWmVideoUrl();
+        }
+        return currentVideoInfo.getVideoUrl();
+    }
+
+    private String getSelectedVideoSizeLabel() {
+        if (currentVideoInfo == null) {
+            return "";
+        }
+        if (selectedVideoQuality == VideoQuality.HD && currentVideoInfo.getHdSize() != null) {
+            return formatFileSize(currentVideoInfo.getHdSize());
+        }
+        if (selectedVideoQuality == VideoQuality.SD && currentVideoInfo.getSdSize() != null) {
+            return formatFileSize(currentVideoInfo.getSdSize());
+        }
+        if (selectedVideoQuality == VideoQuality.WATERMARK && currentVideoInfo.getWmSize() != null) {
+            return formatFileSize(currentVideoInfo.getWmSize());
+        }
+        return "";
+    }
+
+    private String getQualityLabel() {
+        if (selectedVideoQuality == VideoQuality.HD) {
+            return "HD";
+        }
+        if (selectedVideoQuality == VideoQuality.WATERMARK) {
+            return "Con marca";
+        }
+        return "Estándar";
+    }
+
+    private void startVideoPreview() {
+        if (currentVideoInfo == null || currentVideoInfo.isSlideshow()) {
+            return;
+        }
+
+        String previewUrl = currentVideoInfo.getSdVideoUrl() != null && !currentVideoInfo.getSdVideoUrl().isEmpty()
+                ? currentVideoInfo.getSdVideoUrl()
+                : currentVideoInfo.getVideoUrl();
+
+        if (previewUrl == null || previewUrl.isEmpty()) {
+            setStatus("No se encontró una URL válida para la vista previa.", true);
+            return;
+        }
+
+        playPreviewOverlay.setVisibility(View.GONE);
+        previewProgressBar.setVisibility(View.VISIBLE);
+
+        previewVideoView.setVisibility(View.VISIBLE);
+        previewVideoView.setVideoURI(Uri.parse(previewUrl));
+        previewVideoView.setOnPreparedListener(mp -> {
+            previewProgressBar.setVisibility(View.GONE);
+            coverImageView.setVisibility(View.GONE);
+            closePreviewButton.setVisibility(View.VISIBLE);
+            mp.setLooping(true);
+            previewVideoView.start();
+        });
+        previewVideoView.setOnErrorListener((mp, what, extra) -> {
+            previewProgressBar.setVisibility(View.GONE);
+            stopVideoPreview();
+            setStatus("No se pudo reproducir la vista previa.", true);
+            return true;
+        });
+    }
+
+    private void stopVideoPreview() {
+        if (previewVideoView != null) {
+            if (previewVideoView.isPlaying()) {
+                previewVideoView.stopPlayback();
+            }
+            previewVideoView.setVisibility(View.GONE);
+        }
+        if (previewProgressBar != null) {
+            previewProgressBar.setVisibility(View.GONE);
+        }
+        if (closePreviewButton != null) {
+            closePreviewButton.setVisibility(View.GONE);
+        }
+        if (coverImageView != null && currentVideoInfo != null && !currentVideoInfo.isSlideshow()) {
+            coverImageView.setVisibility(View.VISIBLE);
+        }
+        if (playPreviewOverlay != null && currentVideoInfo != null && !currentVideoInfo.isSlideshow()) {
+            playPreviewOverlay.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private String formatCount(Long count) {
+        if (count == null || count < 0) {
+            return "0";
+        }
+        if (count < 1000) {
+            return String.valueOf(count);
+        }
+        if (count < 1_000_000) {
+            return String.format(Locale.US, "%.1fK", count / 1000.0d);
+        }
+        return String.format(Locale.US, "%.1fM", count / 1_000_000.0d);
+    }
+
+    private String formatCreateTime(Long timestampSeconds) {
+        if (timestampSeconds == null || timestampSeconds <= 0) {
+            return "";
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat("d 'de' MMMM, yyyy", new Locale("es", "ES"));
+        return "Publicado el " + sdf.format(new Date(timestampSeconds * 1000L));
+    }
+
+    private String formatFileSize(Long bytes) {
+        if (bytes == null || bytes <= 0) {
+            return "";
+        }
+        double mb = bytes / (1024.0d * 1024.0d);
+        return String.format(Locale.US, "%.1f MB", mb);
+    }
+
+    private void updateImageSelectionUI(int selectedCount, int totalCount) {
+        if (imageSelectionCountText != null) {
+            imageSelectionCountText.setText(selectedCount + " de " + totalCount + " seleccionadas");
+        }
+        if (selectAllImagesButton != null) {
+            selectAllImagesButton.setText(imageSelectionAdapter != null && imageSelectionAdapter.isAllSelected()
+                    ? "Deseleccionar todas"
+                    : "Seleccionar todas");
+        }
+
+        if (currentVideoInfo != null && currentVideoInfo.isSlideshow()) {
+            boolean allowDownloads = !isLoading && !isDownloadInProgress;
+            if (selectedCount == 0) {
+                downloadVideoButton.setEnabled(false);
+                downloadVideoButton.setAlpha(0.65f);
+                downloadVideoButton.setText("Selecciona al menos 1 imagen");
+            } else if (selectedCount == totalCount) {
+                downloadVideoButton.setEnabled(allowDownloads);
+                downloadVideoButton.setAlpha(allowDownloads ? 1f : 0.65f);
+                downloadVideoButton.setText(totalCount == 1 ? "Descargar imagen" : "Descargar todas (" + totalCount + ")");
+            } else {
+                downloadVideoButton.setEnabled(allowDownloads);
+                downloadVideoButton.setAlpha(allowDownloads ? 1f : 0.65f);
+                downloadVideoButton.setText("Descargar seleccionadas (" + selectedCount + ")");
+            }
+        }
+    }
+
     private String formatDuration(Integer durationSeconds) {
         if (durationSeconds == null || durationSeconds < 0) {
-            return "Duración: no disponible";
+            return "00:00";
         }
         int minutes = durationSeconds / 60;
         int seconds = durationSeconds % 60;
-        return String.format(Locale.US, "Duración: %02d:%02d", minutes, seconds);
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
     }
 
     private void updateDownloadButtons() {
-        boolean hasImages = currentVideoInfo != null && hasHttpsImages(currentVideoInfo.getImageUrls());
-        boolean hasVideoUrl = currentVideoInfo != null && !currentVideoInfo.isSlideshow() && isHttpsUrl(currentVideoInfo.getVideoUrl());
-        boolean hasAudioUrl = currentVideoInfo != null && !currentVideoInfo.isSlideshow() && isHttpsUrl(currentVideoInfo.getAudioUrl());
         boolean allowDownloads = !isLoading && !isDownloadInProgress;
 
-        downloadVideoButton.setEnabled(allowDownloads && (hasVideoUrl || hasImages));
+        if (currentVideoInfo != null && currentVideoInfo.isSlideshow()) {
+            int selectedCount = imageSelectionAdapter != null ? imageSelectionAdapter.getSelectedCount() : 0;
+            int totalCount = currentVideoInfo.getImageUrls().size();
+            updateImageSelectionUI(selectedCount, totalCount);
+        } else {
+            String selectedSize = getSelectedVideoSizeLabel();
+            String buttonLabel = "Descargar video" + (selectedSize.isEmpty() ? "" : " (" + selectedSize + ")");
+            downloadVideoButton.setText(buttonLabel);
+
+            boolean hasVideoUrl = currentVideoInfo != null && !getSelectedVideoUrl().isEmpty();
+            downloadVideoButton.setEnabled(allowDownloads && hasVideoUrl);
+            downloadVideoButton.setAlpha(downloadVideoButton.isEnabled() ? 1f : 0.65f);
+        }
+
+        boolean hasAudioUrl = currentVideoInfo != null && isHttpsUrl(currentVideoInfo.getAudioUrl());
         downloadAudioButton.setEnabled(allowDownloads && hasAudioUrl);
-        downloadVideoButton.setAlpha(downloadVideoButton.isEnabled() ? 1f : 0.65f);
         downloadAudioButton.setAlpha(downloadAudioButton.isEnabled() ? 1f : 0.65f);
     }
 
     private void startPrimaryDownload() {
         if (currentVideoInfo != null && currentVideoInfo.isSlideshow()) {
-            downloadAllImages(currentVideoInfo.getImageUrls());
+            List<String> selectedUrls = imageSelectionAdapter != null ? imageSelectionAdapter.getSelectedUrls() : Collections.emptyList();
+            List<Integer> selectedIndices = imageSelectionAdapter != null ? imageSelectionAdapter.getSelectedIndices() : Collections.emptyList();
+            if (selectedUrls.isEmpty()) {
+                setStatus("Selecciona al menos una imagen para descargar.", true);
+                return;
+            }
+            downloadSelectedImages(selectedUrls, selectedIndices);
             return;
         }
 
@@ -380,20 +803,27 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
+        String targetUrl = getSelectedVideoUrl();
+        if (targetUrl == null || targetUrl.isEmpty()) {
+            setStatus("No se encontró la URL para la calidad seleccionada.", true);
+            return;
+        }
+
+        String qualityLabel = getQualityLabel();
         try {
-            long downloadId = videoDownloader.downloadVideo(this, currentVideoInfo.getVideoUrl(), currentVideoInfo.getTitle());
+            long downloadId = videoDownloader.downloadVideo(this, targetUrl, currentVideoInfo.getTitle());
             pendingDownloadIds.add(downloadId);
             pendingDownloadFolders.put(downloadId, "Descargas");
-            startDownloadProgressTracking(downloadId, "video");
-            setStatus("Descarga de video iniciada. Revisa las notificaciones.", false);
+            startDownloadProgressTracking(downloadId, "video " + qualityLabel);
+            setStatus("Descarga de video (" + qualityLabel + ") iniciada. Revisa las notificaciones.", false);
         } catch (IllegalArgumentException | IllegalStateException error) {
             setStatus(error.getMessage() == null ? "No se pudo iniciar la descarga de video." : error.getMessage(), true);
         }
     }
 
-    private void downloadAllImages(List<String> imageUrls) {
+    private void downloadSelectedImages(List<String> imageUrls, List<Integer> originalIndices) {
         if (imageUrls == null || imageUrls.isEmpty()) {
-            setStatus("No hay imágenes disponibles para descargar.", true);
+            setStatus("No hay imágenes seleccionadas para descargar.", true);
             return;
         }
 
@@ -406,13 +836,14 @@ public class MainActivity extends AppCompatActivity {
         int startedDownloads = 0;
         String timestamp = new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new java.util.Date());
 
-        for (int index = 0; index < imageUrls.size(); index++) {
-            String imageUrl = normalizeUrlCandidate(imageUrls.get(index));
+        for (int i = 0; i < imageUrls.size(); i++) {
+            String imageUrl = normalizeUrlCandidate(imageUrls.get(i));
             if (!isHttpsUrl(imageUrl)) {
                 continue;
             }
 
-            String fileName = "TikTok_Image_" + timestamp + "_" + String.format(Locale.US, "%02d", index + 1) + ".jpg";
+            int originalIndex = (originalIndices != null && i < originalIndices.size()) ? originalIndices.get(i) : i;
+            String fileName = "TikTok_Image_" + timestamp + "_" + String.format(Locale.US, "%02d", originalIndex + 1) + ".jpg";
             try {
                 DownloadManager.Request request = new DownloadManager.Request(Uri.parse(imageUrl))
                         .setAllowedOverMetered(true)
@@ -437,7 +868,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        setStatus("Descarga de imágenes iniciada en Pictures/TikSave.", false);
+        setStatus("Descarga de " + startedDownloads + " imagen(es) iniciada en Pictures/TikSave.", false);
     }
 
     private void startAudioDownload() {
@@ -481,11 +912,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(downloadReceiver, filter);
-        }
+        ContextCompat.registerReceiver(this, downloadReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         isDownloadReceiverRegistered = true;
     }
 
@@ -577,20 +1004,6 @@ public class MainActivity extends AppCompatActivity {
         }
         Uri uri = Uri.parse(normalizedUrl);
         return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && !uri.getHost().isEmpty();
-    }
-
-    private boolean hasHttpsImages(List<String> imageUrls) {
-        if (imageUrls == null || imageUrls.isEmpty()) {
-            return false;
-        }
-
-        for (String imageUrl : imageUrls) {
-            if (isHttpsUrl(imageUrl)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private String normalizeUrlCandidate(String value) {

@@ -5,8 +5,16 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 final class TikTokUrlValidator {
+    enum LinkMediaType {
+        VIDEO,
+        IMAGE,
+        SHORT_OR_UNKNOWN,
+        INVALID
+    }
+
     private static final int MAX_URL_LENGTH = 2048;
     private static final Pattern TIKTOK_VIDEO_PATH = Pattern.compile("^/@[^/]+/video/\\d+/?$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TIKTOK_PHOTO_PATH = Pattern.compile("^/@[^/]+/photo/\\d+/?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIKTOK_SHORT_LINK_PATH = Pattern.compile("^/[A-Za-z0-9_-]{5,}/?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIKTOK_LEGACY_VIDEO_PATH = Pattern.compile("^/v/\\d+\\.html/?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIKTOK_REDIRECT_PATH = Pattern.compile("^/t/[A-Za-z0-9_-]+/?$", Pattern.CASE_INSENSITIVE);
@@ -39,8 +47,20 @@ final class TikTokUrlValidator {
     }
 
     static boolean isTikTokUrl(String url) {
+        return detectLinkMediaType(url) != LinkMediaType.INVALID;
+    }
+
+    static LinkMediaType detectLinkMediaType(String url) {
+        if (url == null || url.trim().isEmpty()) {
+            return LinkMediaType.INVALID;
+        }
+
         try {
-            URI uri = URI.create(url);
+            URI uri = URI.create(url.trim());
+            if (!"https".equalsIgnoreCase(uri.getScheme()) && !"http".equalsIgnoreCase(uri.getScheme())) {
+                return LinkMediaType.INVALID;
+            }
+
             String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
             String path = uri.getPath() != null ? uri.getPath() : "";
             boolean isTikTokHost = host.equals("tiktok.com")
@@ -50,17 +70,27 @@ final class TikTokUrlValidator {
                     || host.equals("vt.tiktok.com");
 
             if (!isTikTokHost) {
-                return false;
+                return LinkMediaType.INVALID;
+            }
+
+            if (TIKTOK_PHOTO_PATH.matcher(path).matches()) {
+                return LinkMediaType.IMAGE;
+            }
+
+            if (TIKTOK_VIDEO_PATH.matcher(path).matches() || TIKTOK_LEGACY_VIDEO_PATH.matcher(path).matches()) {
+                return LinkMediaType.VIDEO;
             }
 
             boolean isShortHost = host.equals("vm.tiktok.com") || host.equals("vt.tiktok.com");
-            return TIKTOK_VIDEO_PATH.matcher(path).matches()
+            if (isShortHost
                     || TIKTOK_SHORT_LINK_PATH.matcher(path).matches()
-                    || TIKTOK_LEGACY_VIDEO_PATH.matcher(path).matches()
-                    || TIKTOK_REDIRECT_PATH.matcher(path).matches()
-                    || isShortHost;
+                    || TIKTOK_REDIRECT_PATH.matcher(path).matches()) {
+                return LinkMediaType.SHORT_OR_UNKNOWN;
+            }
+
+            return LinkMediaType.INVALID;
         } catch (IllegalArgumentException error) {
-            return false;
+            return LinkMediaType.INVALID;
         }
     }
 }

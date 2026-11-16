@@ -53,7 +53,14 @@ public class TikTokDownloadViewModel extends ViewModel {
         if (isRetry) {
             statusMessage.setValue(new UiMessage("Reintentando análisis (" + retryCount + "/" + MAX_RETRIES + ")...", false));
         } else {
-            statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
+            TikTokUrlValidator.LinkMediaType linkType = TikTokUrlValidator.detectLinkMediaType(url);
+            if (linkType == TikTokUrlValidator.LinkMediaType.IMAGE) {
+                statusMessage.setValue(new UiMessage("Enlace de imagen detectado. Analizando con TikWM...", false));
+            } else if (linkType == TikTokUrlValidator.LinkMediaType.VIDEO) {
+                statusMessage.setValue(new UiMessage("Enlace de video detectado. Analizando con TikWM...", false));
+            } else {
+                statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
+            }
         }
         videoInfo.setValue(null);
 
@@ -62,7 +69,15 @@ public class TikTokDownloadViewModel extends ViewModel {
             public void onSuccess(VideoInfo data) {
                 retryCount = 0;
                 videoInfo.postValue(data);
-                statusMessage.postValue(new UiMessage("Análisis completado. Puedes descargar video o audio.", false));
+                if (data != null && data.isSlideshow()) {
+                    int imageCount = data.getImageUrls().size();
+                    String message = imageCount == 1
+                            ? "Se verificó que el enlace es una imagen (1 foto disponible)."
+                            : "Se verificó que el enlace es una galería (" + imageCount + " imágenes disponibles).";
+                    statusMessage.postValue(new UiMessage(message, false));
+                } else {
+                    statusMessage.postValue(new UiMessage("Se verificó que el enlace es un video. Puedes descargar video o audio.", false));
+                }
                 isLoading.postValue(false);
             }
 

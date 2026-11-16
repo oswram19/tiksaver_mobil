@@ -20,6 +20,22 @@ public class TikWmData {
     private List<String> images;
     private Integer duration;
     private TikWmAuthor author;
+    @SerializedName("size")
+    private Long size;
+    @SerializedName("hd_size")
+    private Long hdSize;
+    @SerializedName("wm_size")
+    private Long wmSize;
+    @SerializedName("digg_count")
+    private Long diggCount;
+    @SerializedName("comment_count")
+    private Long commentCount;
+    @SerializedName("share_count")
+    private Long shareCount;
+    @SerializedName("play_count")
+    private Long playCount;
+    @SerializedName("create_time")
+    private Long createTime;
 
     public String getId() {
         return id;
@@ -107,5 +123,69 @@ public class TikWmData {
 
     public void setAuthor(TikWmAuthor author) {
         this.author = author;
+    }
+
+    public Long getSize() {
+        return size;
+    }
+
+    public void setSize(Long size) {
+        this.size = size;
+    }
+
+    public Long getHdSize() {
+        return hdSize;
+    }
+
+    public void setHdSize(Long hdSize) {
+        this.hdSize = hdSize;
+    }
+
+    public Long getWmSize() {
+        return wmSize;
+    }
+
+    public void setWmSize(Long wmSize) {
+        this.wmSize = wmSize;
+    }
+
+    public Long getDiggCount() {
+        return diggCount;
+    }
+
+    public void setDiggCount(Long diggCount) {
+        this.diggCount = diggCount;
+    }
+
+    public Long getCommentCount() {
+        return commentCount;
+    }
+
+    public void setCommentCount(Long commentCount) {
+        this.commentCount = commentCount;
+    }
+
+    public Long getShareCount() {
+        return shareCount;
+    }
+
+    public void setShareCount(Long shareCount) {
+        this.shareCount = shareCount;
+    }
+
+    public Long getPlayCount() {
+        return playCount;
+    }
+
+    public void setPlayCount(Long playCount) {
+        this.playCount = playCount;
+    }
+
+    public Long getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(Long createTime) {
+        this.createTime = createTime;
     }
 }
