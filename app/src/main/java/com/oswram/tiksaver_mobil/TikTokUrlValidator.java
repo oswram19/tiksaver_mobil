@@ -76,7 +76,8 @@ final class TikTokUrlValidator {
             String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
             String path = uri.getPath() != null ? uri.getPath() : "";
 
-            if (!TIKTOK_HOSTS.contains(host)) {
+            boolean isTikTokHost = TIKTOK_HOSTS.contains(host) || host.endsWith(".tiktok.com");
+            if (!isTikTokHost) {
                 return LinkMediaType.INVALID;
             }
 
@@ -88,10 +89,13 @@ final class TikTokUrlValidator {
                 return LinkMediaType.VIDEO;
             }
 
-            boolean isShortHost = "vm.tiktok.com".equals(host) || "vt.tiktok.com".equals(host);
+            boolean isShortHost = "vm.tiktok.com".equals(host)
+                    || "vt.tiktok.com".equals(host)
+                    || "lite.tiktok.com".equals(host);
             if (isShortHost
                     || TIKTOK_SHORT_LINK_PATH.matcher(path).matches()
-                    || TIKTOK_REDIRECT_PATH.matcher(path).matches()) {
+                    || TIKTOK_REDIRECT_PATH.matcher(path).matches()
+                    || (path.length() > 1 && host.endsWith("tiktok.com"))) {
                 return LinkMediaType.SHORT_OR_UNKNOWN;
             }
 

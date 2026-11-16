@@ -57,6 +57,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
@@ -66,6 +68,7 @@ import java.util.Objects;
 
 @SuppressWarnings({"IfCanBeSwitch", "ReassignedVariable", "ForLoopReplaceableByWhile", "StringValueOfMethod"})
 public class MainActivity extends AppCompatActivity {
+    private static final Pattern HTTP_URL_PATTERN = Pattern.compile("https?://[^\\s\"'<>]+(?<![.,);])", Pattern.CASE_INSENSITIVE);
     private enum VideoQuality {
         HD,
         SD,
@@ -368,6 +371,7 @@ public class MainActivity extends AppCompatActivity {
                     .putBoolean("auto_paste_enabled", isChecked)
                     .apply();
             if (isChecked) {
+                lastDetectedUrl = "";
                 checkClipboardForUrl();
             }
         });
@@ -605,8 +609,21 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (autoPasteSwitch.isChecked()) {
+        if (autoPasteSwitch != null && autoPasteSwitch.isChecked() && hasWindowFocus()) {
             checkClipboardForUrl();
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && autoPasteSwitch != null && autoPasteSwitch.isChecked()) {
+            checkClipboardForUrl();
+            progressHandler.postDelayed(() -> {
+                if (!isFinishing() && hasWindowFocus() && autoPasteSwitch != null && autoPasteSwitch.isChecked()) {
+                    checkClipboardForUrl();
+                }
+            }, 180L);
         }
     }
 
@@ -752,14 +769,8 @@ public class MainActivity extends AppCompatActivity {
         if (text == null || text.isEmpty()) {
             return "";
         }
-        // Basic URL extraction
-        int startIndex = text.indexOf("http");
-        if (startIndex < 0) {
-            return "";
-        }
-        int spaceIndex = text.indexOf(" ", startIndex);
-        int endIndex = spaceIndex < 0 ? text.length() : spaceIndex;
-        return text.substring(startIndex, endIndex).trim();
+        Matcher matcher = HTTP_URL_PATTERN.matcher(text);
+        return matcher.find() ? matcher.group().trim() : "";
     }
 
     private void analyzeVideo() {
