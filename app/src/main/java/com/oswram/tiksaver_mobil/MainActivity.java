@@ -16,9 +16,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -26,6 +28,7 @@ import android.widget.TextView;
 import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -236,6 +239,10 @@ public class MainActivity extends AppCompatActivity {
         radioQualityWm = findViewById(R.id.radioQualityWm);
 
         ImageView historyButton = findViewById(R.id.historyButton);
+        ImageView settingsButton = findViewById(R.id.settingsButton);
+        if (settingsButton != null) {
+            settingsButton.setOnClickListener(v -> showSettingsDialog());
+        }
         TextView themeToggleButton = findViewById(R.id.themeToggleButton);
         if (themeToggleButton != null) {
             themeToggleButton.setText(isDarkTheme ? R.string.theme_toggle_dark : R.string.theme_toggle_light);
@@ -430,6 +437,12 @@ public class MainActivity extends AppCompatActivity {
         if (historyBtn != null) {
             historyBtn.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
             historyBtn.setImageTintList(ColorStateList.valueOf(textPrimary));
+        }
+
+        ImageView settingsBtn = findViewById(R.id.settingsButton);
+        if (settingsBtn != null) {
+            settingsBtn.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
+            settingsBtn.setImageTintList(ColorStateList.valueOf(textPrimary));
         }
 
         TextView themeBtn = findViewById(R.id.themeToggleButton);
@@ -1408,11 +1421,153 @@ public class MainActivity extends AppCompatActivity {
                 setStatus("Selecciona al menos una imagen para descargar.", true);
                 return;
             }
-            downloadSelectedImages(selectedUrls, selectedIndices);
+            String countLabel = selectedUrls.size() == 1
+                    ? "la imagen seleccionada"
+                    : "las " + selectedUrls.size() + " imágenes seleccionadas";
+            requestDownloadWithConfirmation(countLabel, () -> downloadSelectedImages(selectedUrls, selectedIndices));
             return;
         }
 
-        startVideoDownload();
+        if (currentVideoInfo == null) {
+            setStatus("Primero analiza un enlace de TikTok.", true);
+            return;
+        }
+        String targetUrl = getSelectedVideoUrl();
+        if (targetUrl == null || targetUrl.isEmpty()) {
+            setStatus("No se encontró la URL para la calidad seleccionada.", true);
+            return;
+        }
+        String sizeLabel = getSelectedVideoSizeLabel();
+        String videoDesc = "el video en calidad " + getQualityLabel()
+                + (sizeLabel.isEmpty() ? "" : " (" + sizeLabel + ")");
+        requestDownloadWithConfirmation(videoDesc, this::startVideoDownload);
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void requestDownloadWithConfirmation(String itemDescription, Runnable onConfirmed) {
+        boolean confirmBeforeDownload = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                .getBoolean("confirm_before_download", true);
+        if (!confirmBeforeDownload) {
+            onConfirmed.run();
+            return;
+        }
+
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) (22 * density);
+        int padTop = (int) (12 * density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(padH, padTop, padH, 0);
+
+        TextView messageView = new TextView(this);
+        messageView.setText("¿Deseas descargar " + itemDescription + "?");
+        messageView.setTextSize(15f);
+        container.addView(messageView);
+
+        CheckBox dontAskAgainCheck = new CheckBox(this);
+        dontAskAgainCheck.setText("No volver a preguntar al descargar");
+        dontAskAgainCheck.setTextSize(13.5f);
+        dontAskAgainCheck.setButtonTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.tik_brand)));
+        LinearLayout.LayoutParams checkParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        checkParams.topMargin = (int) (12 * density);
+        container.addView(dontAskAgainCheck, checkParams);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirmar descarga")
+                .setView(container)
+                .setPositiveButton("Sí, descargar", (dialog, which) -> {
+                    if (dontAskAgainCheck.isChecked()) {
+                        getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                                .edit()
+                                .putBoolean("confirm_before_download", false)
+                                .apply();
+                    }
+                    onConfirmed.run();
+                })
+                .setNegativeButton("No", null)
+                .show();
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void showSettingsDialog() {
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) (22 * density);
+        int padV = (int) (14 * density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(padH, padV, padH, padV / 2);
+
+        boolean confirmEnabled = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                .getBoolean("confirm_before_download", true);
+        boolean autoPasteEnabled = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                .getBoolean("auto_paste_enabled", true);
+        boolean darkEnabled = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                .getBoolean("dark_mode_enabled", false);
+
+        int brandColor = ContextCompat.getColor(this, R.color.tik_brand);
+
+        CheckBox confirmCheck = new CheckBox(this);
+        confirmCheck.setText("Preguntar antes de descargar (Sí / No)");
+        confirmCheck.setTextSize(14.5f);
+        confirmCheck.setChecked(confirmEnabled);
+        confirmCheck.setButtonTintList(ColorStateList.valueOf(brandColor));
+        confirmCheck.setOnCheckedChangeListener((btn, isChecked) ->
+                getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("confirm_before_download", isChecked)
+                        .apply()
+        );
+        container.addView(confirmCheck);
+
+        CheckBox autoDetectCheck = new CheckBox(this);
+        autoDetectCheck.setText("Auto-detectar enlaces del portapapeles");
+        autoDetectCheck.setTextSize(14.5f);
+        autoDetectCheck.setChecked(autoPasteEnabled);
+        autoDetectCheck.setButtonTintList(ColorStateList.valueOf(brandColor));
+        LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        itemParams.topMargin = (int) (10 * density);
+        autoDetectCheck.setOnCheckedChangeListener((btn, isChecked) -> {
+            if (autoPasteSwitch != null && autoPasteSwitch.isChecked() != isChecked) {
+                autoPasteSwitch.setChecked(isChecked);
+            }
+        });
+        container.addView(autoDetectCheck, itemParams);
+
+        CheckBox darkModeCheck = new CheckBox(this);
+        darkModeCheck.setText("Modo oscuro");
+        darkModeCheck.setTextSize(14.5f);
+        darkModeCheck.setChecked(darkEnabled);
+        darkModeCheck.setButtonTintList(ColorStateList.valueOf(brandColor));
+        LinearLayout.LayoutParams darkParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        darkParams.topMargin = (int) (10 * density);
+        darkModeCheck.setOnCheckedChangeListener((btn, isChecked) -> {
+            getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("dark_mode_enabled", isChecked)
+                    .apply();
+            applyLiveTheme(isChecked);
+            AppCompatDelegate.setDefaultNightMode(
+                    isChecked ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
+            );
+        });
+        container.addView(darkModeCheck, darkParams);
+
+        new AlertDialog.Builder(this)
+                .setTitle("⚙️ Opciones")
+                .setView(container)
+                .setPositiveButton("Listo", null)
+                .show();
     }
 
     private void startVideoDownload() {
@@ -1495,15 +1650,17 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        try {
-            long downloadId = videoDownloader.downloadAudio(this, currentVideoInfo.getAudioUrl(), currentVideoInfo.getTitle());
-            pendingDownloadIds.add(downloadId);
-            pendingDownloadFolders.put(downloadId, "Descargas");
-            startDownloadProgressTracking(downloadId, "audio");
-            setStatus("Descarga de audio iniciada. Revisa las notificaciones.", false);
-        } catch (IllegalArgumentException | IllegalStateException error) {
-            setStatus(error.getMessage() == null ? "No se pudo iniciar la descarga de audio." : error.getMessage(), true);
-        }
+        requestDownloadWithConfirmation("el audio original en MP3", () -> {
+            try {
+                long downloadId = videoDownloader.downloadAudio(this, currentVideoInfo.getAudioUrl(), currentVideoInfo.getTitle());
+                pendingDownloadIds.add(downloadId);
+                pendingDownloadFolders.put(downloadId, "Descargas");
+                startDownloadProgressTracking(downloadId, "audio");
+                setStatus("Descarga de audio iniciada. Revisa las notificaciones.", false);
+            } catch (IllegalArgumentException | IllegalStateException error) {
+                setStatus(error.getMessage() == null ? "No se pudo iniciar la descarga de audio." : error.getMessage(), true);
+            }
+        });
     }
 
     private BroadcastReceiver createDownloadReceiver() {

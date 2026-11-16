@@ -2,6 +2,7 @@
     <string name="app_name">TikSaver</string>
     <string name="logo_t">T</string>
     <string name="history_content_desc">Ver historial</string>
+    <string name="settings_content_desc">Opciones</string>
     <string name="lang_es">ES</string>
     <string name="theme_toggle_light">☀️</string>
     <string name="theme_toggle_dark">🌙</string>
