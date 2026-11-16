@@ -27,6 +27,7 @@ import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.core.graphics.Insets;
@@ -36,6 +37,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+
+import android.app.Dialog;
+import android.view.Gravity;
+import android.view.ViewGroup;
 
 import java.text.SimpleDateFormat;
 import java.util.Collections;
@@ -143,6 +148,12 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        boolean isDarkTheme = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                .getBoolean("dark_mode_enabled", false);
+        AppCompatDelegate.setDefaultNightMode(
+                isDarkTheme ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
+        );
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
@@ -208,12 +219,47 @@ public class MainActivity extends AppCompatActivity {
         radioQualityWm = findViewById(R.id.radioQualityWm);
 
         ImageView historyButton = findViewById(R.id.historyButton);
+        TextView themeToggleButton = findViewById(R.id.themeToggleButton);
+        if (themeToggleButton != null) {
+            themeToggleButton.setText(isDarkTheme ? R.string.theme_toggle_dark : R.string.theme_toggle_light);
+            themeToggleButton.setOnClickListener(v -> {
+                boolean currentDark = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                        .getBoolean("dark_mode_enabled", false);
+                boolean nextDark = !currentDark;
+                getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("dark_mode_enabled", nextDark)
+                        .apply();
+                AppCompatDelegate.setDefaultNightMode(
+                        nextDark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
+                );
+            });
+        }
+
         downloadButton.setText(R.string.analyze);
         downloadReceiver = createDownloadReceiver();
 
-        imageSelectionAdapter = new ImageSelectionAdapter(this, this::updateImageSelectionUI);
+        imageSelectionAdapter = new ImageSelectionAdapter(this, new ImageSelectionAdapter.OnSelectionChangedListener() {
+            @Override
+            public void onSelectionChanged(int selectedCount, int totalCount) {
+                updateImageSelectionUI(selectedCount, totalCount);
+            }
+
+            @Override
+            public void onImageZoomRequested(String imageUrl) {
+                showFullScreenImageDialog(imageUrl);
+            }
+        });
         imageSelectionRecyclerView.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         imageSelectionRecyclerView.setAdapter(imageSelectionAdapter);
+
+        coverImageView.setOnLongClickListener(v -> {
+            if (currentVideoInfo != null && currentVideoInfo.getThumbnailUrl() != null && !currentVideoInfo.getThumbnailUrl().isEmpty()) {
+                showFullScreenImageDialog(currentVideoInfo.getThumbnailUrl());
+                return true;
+            }
+            return false;
+        });
 
         selectAllImagesButton.setOnClickListener(v -> {
             if (imageSelectionAdapter.isAllSelected()) {
@@ -525,12 +571,14 @@ public class MainActivity extends AppCompatActivity {
 
         if (info == null) {
             titleText.setText("");
+            titleText.setVisibility(View.GONE);
             createDateText.setText("");
+            createDateText.setVisibility(View.GONE);
             authorContainer.setVisibility(View.GONE);
             statsContainer.setVisibility(View.GONE);
             audioPlayerContainer.setVisibility(View.GONE);
             qualitySelectorContainer.setVisibility(View.GONE);
-            videoPreviewContainer.setVisibility(View.VISIBLE);
+            videoPreviewContainer.setVisibility(View.GONE);
             coverImageView.setVisibility(View.VISIBLE);
             coverImageView.setImageDrawable(null);
             playPreviewOverlay.setVisibility(View.GONE);
@@ -540,14 +588,21 @@ public class MainActivity extends AppCompatActivity {
             if (imageSelectionAdapter != null) {
                 imageSelectionAdapter.setImages(Collections.emptyList());
             }
+            downloadVideoButton.setVisibility(View.GONE);
+            downloadAudioButton.setVisibility(View.GONE);
             downloadVideoButton.setText(R.string.download_video);
             updateFormatPreviewFromUrl(urlInput != null ? urlInput.getText().toString() : "");
             updateDownloadButtons();
             return;
         }
 
+        titleText.setVisibility(View.VISIBLE);
         titleText.setText(info.getTitle());
-        createDateText.setText(formatCreateTime(info.getCreateTime()));
+        String formattedDate = formatCreateTime(info.getCreateTime());
+        createDateText.setText(formattedDate);
+        createDateText.setVisibility(formattedDate.isEmpty() ? View.GONE : View.VISIBLE);
+        downloadVideoButton.setVisibility(View.VISIBLE);
+        downloadAudioButton.setVisibility(View.VISIBLE);
 
         // Author details
         authorContainer.setVisibility(View.VISIBLE);
@@ -632,19 +687,19 @@ public class MainActivity extends AppCompatActivity {
         radioQualityHd.setVisibility(hasHd ? View.VISIBLE : View.GONE);
         if (hasHd) {
             String sizeStr = formatFileSize(info.getHdSize());
-            radioQualityHd.setText("HD Sin marca de agua" + (sizeStr.isEmpty() ? "" : " (" + sizeStr + ")"));
+            radioQualityHd.setText("✨ HD" + (sizeStr.isEmpty() ? "" : "\n" + sizeStr));
         }
 
         radioQualitySd.setVisibility(hasSd ? View.VISIBLE : View.GONE);
         if (hasSd) {
             String sizeStr = formatFileSize(info.getSdSize());
-            radioQualitySd.setText("Estándar Sin marca de agua" + (sizeStr.isEmpty() ? "" : " (" + sizeStr + ")"));
+            radioQualitySd.setText("⚡ SD" + (sizeStr.isEmpty() ? "" : "\n" + sizeStr));
         }
 
         radioQualityWm.setVisibility(hasWm ? View.VISIBLE : View.GONE);
         if (hasWm) {
             String sizeStr = formatFileSize(info.getWmSize());
-            radioQualityWm.setText("Con marca de agua (Original)" + (sizeStr.isEmpty() ? "" : " (" + sizeStr + ")"));
+            radioQualityWm.setText("🏷️ Marca" + (sizeStr.isEmpty() ? "" : "\n" + sizeStr));
         }
 
         if (hasHd) {
@@ -657,6 +712,49 @@ public class MainActivity extends AppCompatActivity {
             radioQualityWm.setChecked(true);
             selectedVideoQuality = VideoQuality.WATERMARK;
         }
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void showFullScreenImageDialog(String imageUrl) {
+        if (imageUrl == null || imageUrl.trim().isEmpty()) {
+            return;
+        }
+        Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xE6000000);
+
+        ImageView fullImageView = new ImageView(this);
+        fullImageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        FrameLayout.LayoutParams imgParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+        root.addView(fullImageView, imgParams);
+
+        TextView closeBtn = new TextView(this);
+        closeBtn.setText(R.string.close_preview);
+        closeBtn.setTextColor(0xFFFFFFFF);
+        closeBtn.setTextSize(14f);
+        closeBtn.setBackgroundResource(R.drawable.bg_dark_button);
+        int padH = (int) (16 * getResources().getDisplayMetrics().density);
+        int padV = (int) (8 * getResources().getDisplayMetrics().density);
+        closeBtn.setPadding(padH, padV, padH, padV);
+        FrameLayout.LayoutParams btnParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.END
+        );
+        int margin = (int) (20 * getResources().getDisplayMetrics().density);
+        btnParams.setMargins(margin, margin * 2, margin, margin);
+        root.addView(closeBtn, btnParams);
+
+        Glide.with(this).load(imageUrl).into(fullImageView);
+
+        closeBtn.setOnClickListener(v -> dialog.dismiss());
+        fullImageView.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setContentView(root);
+        dialog.show();
     }
 
     private String getSelectedVideoUrl() {

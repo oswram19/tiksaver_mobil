@@ -27,6 +27,7 @@ import java.util.Set;
 public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAdapter.ViewHolder> {
     public interface OnSelectionChangedListener {
         void onSelectionChanged(int selectedCount, int totalCount);
+        void onImageZoomRequested(String imageUrl);
     }
 
     private final Context context;
@@ -148,6 +149,11 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
                 .into(holder.imageView);
 
         holder.card.setOnClickListener(v -> togglePosition(holder.getBindingAdapterPosition()));
+        holder.zoomButton.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onImageZoomRequested(url);
+            }
+        });
     }
 
     @Override
@@ -161,6 +167,7 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
         final View unselectedOverlay;
         final TextView indexBadge;
         final CheckBox checkBox;
+        final TextView zoomButton;
 
         ViewHolder(View itemView) {
             super(itemView);
@@ -169,6 +176,7 @@ public class ImageSelectionAdapter extends RecyclerView.Adapter<ImageSelectionAd
             unselectedOverlay = itemView.findViewById(R.id.unselectedOverlay);
             indexBadge = itemView.findViewById(R.id.itemIndexBadge);
             checkBox = itemView.findViewById(R.id.itemCheckBox);
+            zoomButton = itemView.findViewById(R.id.itemZoomButton);
         }
     }
 }

@@ -3,6 +3,8 @@
     <string name="logo_t">T</string>
     <string name="history_content_desc">Ver historial</string>
     <string name="lang_es">ES</string>
+    <string name="theme_toggle_light">☀️</string>
+    <string name="theme_toggle_dark">🌙</string>
     <string name="hero_title">TikTok Video Downloader</string>
     <string name="hero_subtitle">Descarga videos propios o autorizados desde un enlace de TikTok</string>
     <string name="auto_detect_links">Auto-detectar enlaces</string>
@@ -14,6 +16,7 @@
     <string name="cover_content_desc">Portada del video</string>
     <string name="play_symbol">▶</string>
     <string name="pause_symbol">⏸</string>
+    <string name="zoom_symbol">🔍</string>
     <string name="preview">Vista previa</string>
     <string name="close_preview">✕ Cerrar</string>
     <string name="select_all">Seleccionar todas</string>
@@ -21,9 +24,9 @@
     <string name="author_avatar_desc">Avatar del creador</string>
     <string name="image_desc">Imagen de TikTok</string>
     <string name="quality_selector_title">Selecciona la calidad / tamaño:</string>
-    <string name="quality_hd">HD Sin marca de agua</string>
-    <string name="quality_sd">Estándar Sin marca de agua</string>
-    <string name="quality_wm">Con marca de agua (Original)</string>
+    <string name="quality_hd">✨ HD</string>
+    <string name="quality_sd">⚡ SD</string>
+    <string name="quality_wm">🏷️ Marca</string>
     <string name="download_video">Descargar video</string>
     <string name="download_audio">Descargar audio</string>
     <string name="audio_player_title">Audio original</string>
@@ -38,4 +41,14 @@
     <string name="cancel">Cancelar</string>
     <string name="selected_images_count">%1$d de %2$d seleccionadas</string>
     <string name="author_handle_format">\@%1$s</string>
+    <string name="history_title">Historial de descargas</string>
+    <string name="history_empty">No hay archivos descargados en esta categoría</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_videos">Videos</string>
+    <string name="filter_images">Imágenes</string>
+    <string name="filter_audio">Audios</string>
+    <string name="action_open">Abrir</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_delete">🗑️</string>
+    <string name="back_content_desc">Volver</string>
 </resources>

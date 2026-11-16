@@ -5,24 +5,54 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="8dp"
+    android:layout_marginVertical="6dp"
+    app:cardBackgroundColor="@color/card_background"
     app:cardCornerRadius="12dp"
     app:cardElevation="2dp"
-    app:cardBackgroundColor="@color/card_background">
+    app:strokeColor="@color/line_divider"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="12dp">
 
-        <ImageView
-            android:id="@+id/thumbnailView"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="80dp"
             android:layout_height="80dp"
-            android:background="@color/line_divider"
-            android:scaleType="centerCrop"
-            tools:src="@tools:sample/avatars" />
+            app:cardBackgroundColor="@color/button_secondary_bg"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/line_divider"
+            app:strokeWidth="1dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <ImageView
+                    android:id="@+id/thumbnailView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/image_desc"
+                    android:scaleType="centerCrop"
+                    tools:src="@tools:sample/avatars" />
+
+                <TextView
+                    android:id="@+id/mediaTypeBadge"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="4dp"
+                    android:background="@drawable/bg_dark_button"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    tools:text="🎬" />
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -36,25 +66,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                tools:text="TikTok_20231027_153022.mp4" />
+                tools:text="TikTok_20261115_153022.mp4" />
 
             <TextView
                 android:id="@+id/videoDateText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
-                tools:text="27 oct. 2023" />
+                tools:text="12.4 MB • 15 nov 2026, 15:30" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
@@ -63,8 +94,8 @@
                     android:layout_height="32dp"
                     android:background="@drawable/bg_dark_button"
                     android:gravity="center"
-                    android:paddingHorizontal="16dp"
-                    android:text="Abrir"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/action_open"
                     android:textColor="@color/button_primary_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -76,11 +107,22 @@
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_paste_button"
                     android:gravity="center"
-                    android:paddingHorizontal="16dp"
-                    android:text="Compartir"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/action_share"
                     android:textColor="@color/button_secondary_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/deleteButton"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_paste_button"
+                    android:gravity="center"
+                    android:text="@string/action_delete"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

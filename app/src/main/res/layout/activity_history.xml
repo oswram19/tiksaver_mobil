@@ -14,13 +14,15 @@
         android:orientation="horizontal"
         android:paddingStart="12dp"
         android:paddingEnd="20dp"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="UseCompoundDrawables">
 
         <ImageView
             android:id="@+id/backButton"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back_content_desc"
             android:padding="12dp"
             android:src="@drawable/ic_back" />
 
@@ -28,18 +30,88 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Historial"
+            android:text="@string/history_title"
             android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <RadioGroup
+        android:id="@+id/historyFilterGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        app:layout_constraintTop_toBottomOf="@id/header">
+
+        <RadioButton
+            android:id="@+id/filterAllButton"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_quality_pill"
+            android:button="@null"
+            android:checked="true"
+            android:gravity="center"
+            android:text="@string/filter_all"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <RadioButton
+            android:id="@+id/filterVideosButton"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_quality_pill"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/filter_videos"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <RadioButton
+            android:id="@+id/filterImagesButton"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_quality_pill"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/filter_images"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <RadioButton
+            android:id="@+id/filterAudioButton"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_quality_pill"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/filter_audio"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </RadioGroup>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/historyRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintTop_toBottomOf="@id/historyFilterGroup"
         tools:listitem="@layout/item_history" />
 
     <LinearLayout
@@ -52,13 +124,15 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintTop_toBottomOf="@id/historyFilterGroup"
+        tools:ignore="UseCompoundDrawables"
         tools:visibility="visible">
 
         <ImageView
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:alpha="0.3"
+            android:contentDescription="@string/history_title"
             android:src="@drawable/ic_launcher_foreground"
             app:tint="@color/text_secondary" />
 
@@ -66,7 +140,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="No hay videos descargados"
+            android:text="@string/history_empty"
             android:textColor="@color/text_secondary"
             android:textSize="16sp" />
     </LinearLayout>
