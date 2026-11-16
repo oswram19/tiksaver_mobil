@@ -25,6 +25,9 @@
     <string name="quality_wm">Con marca de agua (Original)</string>
     <string name="download_video">Descargar video</string>
     <string name="download_audio">Descargar audio</string>
+    <string name="preview_audio_play">Escuchar audio ▶</string>
+    <string name="preview_audio_stop">Detener audio ⏸</string>
+    <string name="preview_audio_loading">Cargando audio…</string>
     <string name="legal_disclaimer">Usa TikSave únicamente con contenido propio, autorizado o permitido.</string>
     <string name="how_it_works_title">¿Cómo funciona?</string>
     <string name="how_it_works_desc">1. Copia el enlace del video permitido en TikTok.\n2. Pégalo en el campo superior.\n3. Toca Descargar y guarda el archivo.</string>

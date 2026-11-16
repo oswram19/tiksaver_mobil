@@ -5,10 +5,12 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.app.DownloadManager;
 import android.database.Cursor;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
-import android.app.DownloadManager;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -67,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView downloadButton;
     private TextView downloadVideoButton;
     private TextView downloadAudioButton;
+    private TextView previewAudioButton;
     private TextView statusText;
     private ProgressBar analysisProgressBar;
 
@@ -121,6 +124,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean isDownloadReceiverRegistered;
     private BroadcastReceiver downloadReceiver;
     private String lastDetectedUrl = "";
+    private MediaPlayer audioMediaPlayer;
+    private boolean isAudioPreparing = false;
     private final Runnable downloadProgressRunnable = this::updateDownloadProgress;
     private final Runnable hideCompletedProgressRunnable = () -> {
         isCompletedProgressVisible = false;
@@ -146,6 +151,7 @@ public class MainActivity extends AppCompatActivity {
         downloadButton = findViewById(R.id.downloadButton);
         downloadVideoButton = findViewById(R.id.downloadVideoButton);
         downloadAudioButton = findViewById(R.id.downloadAudioButton);
+        previewAudioButton = findViewById(R.id.previewAudioButton);
         statusText = findViewById(R.id.statusText);
         analysisProgressBar = findViewById(R.id.analysisProgressBar);
 
@@ -240,6 +246,7 @@ public class MainActivity extends AppCompatActivity {
                 viewModel.cancelAnalysis();
             }
             stopVideoPreview();
+            stopAudioPreview();
             urlInput.setText("");
             setVideoInfo(null);
             setStatus("Listo para descargar.", false);
@@ -249,6 +256,7 @@ public class MainActivity extends AppCompatActivity {
         downloadButton.setOnClickListener(view -> analyzeVideo());
         downloadVideoButton.setOnClickListener(view -> startPrimaryDownload());
         downloadAudioButton.setOnClickListener(view -> startAudioDownload());
+        previewAudioButton.setOnClickListener(view -> toggleAudioPreview());
         historyButton.setOnClickListener(view -> {
             Intent intent = new Intent(this, HistoryActivity.class);
             startActivity(intent);
@@ -291,6 +299,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         stopVideoPreview();
+        stopAudioPreview();
         super.onPause();
     }
 
@@ -303,9 +312,16 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         stopVideoPreview();
+        stopAudioPreview();
         stopDownloadProgressTracking();
         unregisterDownloadReceiver();
         super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        releaseAudioPlayer();
+        super.onDestroy();
     }
 
     private void pasteFromClipboard() {
@@ -482,6 +498,7 @@ public class MainActivity extends AppCompatActivity {
             coverImageView.setImageDrawable(null);
             playPreviewOverlay.setVisibility(View.GONE);
             stopVideoPreview();
+            stopAudioPreview();
             imageSelectionContainer.setVisibility(View.GONE);
             if (imageSelectionAdapter != null) {
                 imageSelectionAdapter.setImages(Collections.emptyList());
@@ -656,6 +673,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
+        stopAudioPreview();
         playPreviewOverlay.setVisibility(View.GONE);
         previewProgressBar.setVisibility(View.VISIBLE);
 
@@ -694,6 +712,90 @@ public class MainActivity extends AppCompatActivity {
         }
         if (playPreviewOverlay != null && currentVideoInfo != null && !currentVideoInfo.isSlideshow()) {
             playPreviewOverlay.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void toggleAudioPreview() {
+        if (currentVideoInfo == null || !isHttpsUrl(currentVideoInfo.getAudioUrl())) {
+            setStatus("No se encontró audio disponible para este enlace.", true);
+            return;
+        }
+
+        if (isAudioPreparing) {
+            stopAudioPreview();
+            return;
+        }
+
+        if (audioMediaPlayer != null && audioMediaPlayer.isPlaying()) {
+            stopAudioPreview();
+            return;
+        }
+
+        startAudioPreview(currentVideoInfo.getAudioUrl());
+    }
+
+    private void startAudioPreview(String audioUrl) {
+        stopVideoPreview();
+        stopAudioPreview();
+
+        isAudioPreparing = true;
+        if (previewAudioButton != null) {
+            previewAudioButton.setText(R.string.preview_audio_loading);
+        }
+
+        try {
+            audioMediaPlayer = new MediaPlayer();
+            audioMediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build());
+            audioMediaPlayer.setDataSource(audioUrl);
+            audioMediaPlayer.setOnPreparedListener(mp -> {
+                isAudioPreparing = false;
+                if (previewAudioButton != null) {
+                    previewAudioButton.setText(R.string.preview_audio_stop);
+                }
+                mp.start();
+            });
+            audioMediaPlayer.setOnCompletionListener(mp -> stopAudioPreview());
+            audioMediaPlayer.setOnErrorListener((mp, what, extra) -> {
+                isAudioPreparing = false;
+                stopAudioPreview();
+                setStatus("No se pudo reproducir el audio de vista previa.", true);
+                return true;
+            });
+            audioMediaPlayer.prepareAsync();
+        } catch (Exception e) {
+            isAudioPreparing = false;
+            stopAudioPreview();
+            setStatus("Error al cargar el audio: " + e.getMessage(), true);
+        }
+    }
+
+    private void stopAudioPreview() {
+        isAudioPreparing = false;
+        if (audioMediaPlayer != null) {
+            try {
+                if (audioMediaPlayer.isPlaying()) {
+                    audioMediaPlayer.stop();
+                }
+            } catch (IllegalStateException ignored) {
+            }
+            audioMediaPlayer.reset();
+        }
+        if (previewAudioButton != null) {
+            previewAudioButton.setText(R.string.preview_audio_play);
+        }
+    }
+
+    private void releaseAudioPlayer() {
+        stopAudioPreview();
+        if (audioMediaPlayer != null) {
+            try {
+                audioMediaPlayer.release();
+            } catch (Exception ignored) {
+            }
+            audioMediaPlayer = null;
         }
     }
 
@@ -784,6 +886,12 @@ public class MainActivity extends AppCompatActivity {
         boolean hasAudioUrl = currentVideoInfo != null && isHttpsUrl(currentVideoInfo.getAudioUrl());
         downloadAudioButton.setEnabled(allowDownloads && hasAudioUrl);
         downloadAudioButton.setAlpha(downloadAudioButton.isEnabled() ? 1f : 0.65f);
+
+        previewAudioButton.setEnabled(allowDownloads && hasAudioUrl);
+        previewAudioButton.setAlpha(previewAudioButton.isEnabled() ? 1f : 0.65f);
+        if (!hasAudioUrl || !allowDownloads) {
+            stopAudioPreview();
+        }
     }
 
     private void startPrimaryDownload() {
