@@ -551,7 +551,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (downloadAudioButton != null) {
             downloadAudioButton.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_secondary_download_button));
-            downloadAudioButton.setTextColor(btnSecondaryText);
+            downloadAudioButton.setTextColor(brandColor);
         }
 
         ViewGroup featuresGroup = findViewById(R.id.featuresContainer);
@@ -1318,16 +1318,16 @@ public class MainActivity extends AppCompatActivity {
             if (selectedCount == 0) {
                 downloadVideoButton.setEnabled(false);
                 downloadVideoButton.setAlpha(0.65f);
-                downloadVideoButton.setText("Selecciona al menos 1 imagen");
+                downloadVideoButton.setText("Elige 1+ foto");
             } else {
                 downloadVideoButton.setEnabled(allowDownloads);
                 downloadVideoButton.setAlpha(allowDownloads ? 1f : 0.65f);
                 if (selectedCount == totalCount) {
                     downloadVideoButton.setText(totalCount == 1
-                            ? "⬇ Descargar Imagen • JPG"
-                            : "⬇ Descargar Todas (" + totalCount + " fotos)");
+                            ? "1 Foto • JPG"
+                            : "Todas (" + totalCount + " fotos)");
                 } else {
-                    downloadVideoButton.setText("⬇ Descargar Seleccionadas (" + selectedCount + " fotos)");
+                    downloadVideoButton.setText("Guardar (" + selectedCount + " fotos)");
                 }
             }
         }
@@ -1353,14 +1353,14 @@ public class MainActivity extends AppCompatActivity {
         } else {
             if (isDownloadInProgress && !activeDownloadIsAudio) {
                 String pctStr = activeDownloadPercent >= 0 ? " " + activeDownloadPercent + "%" : "...";
-                downloadVideoButton.setText("⏳ Descargando Video" + pctStr);
+                downloadVideoButton.setText("Descargando" + pctStr);
             } else if (isCompletedProgressVisible && !lastCompletedWasAudio) {
-                downloadVideoButton.setText("✅ ¡Video Descargado!");
+                downloadVideoButton.setText("✓ ¡Video listo!");
             } else {
                 String qualityLabel = getQualityLabel();
                 String selectedSize = getSelectedVideoSizeLabel();
-                String buttonLabel = "⬇ Descargar Video " + qualityLabel
-                        + (selectedSize.isEmpty() ? "" : " • " + selectedSize);
+                String prefix = "Con marca".equals(qualityLabel) ? "Con Marca" : "Video " + qualityLabel;
+                String buttonLabel = prefix + (selectedSize.isEmpty() ? "" : " • " + selectedSize);
                 downloadVideoButton.setText(buttonLabel);
             }
 
@@ -1371,9 +1371,9 @@ public class MainActivity extends AppCompatActivity {
 
         if (isDownloadInProgress && activeDownloadIsAudio) {
             String pctStr = activeDownloadPercent >= 0 ? " " + activeDownloadPercent + "%" : "...";
-            downloadAudioButton.setText("⏳ Guardando Audio MP3" + pctStr);
+            downloadAudioButton.setText("MP3" + pctStr);
         } else if (isCompletedProgressVisible && lastCompletedWasAudio) {
-            downloadAudioButton.setText("✅ ¡Audio MP3 Guardado!");
+            downloadAudioButton.setText("✓ ¡MP3 listo!");
         } else {
             downloadAudioButton.setText(R.string.download_audio);
         }

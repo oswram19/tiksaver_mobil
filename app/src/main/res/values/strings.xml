@@ -27,8 +27,8 @@
     <string name="quality_hd">✨ HD</string>
     <string name="quality_sd">⚡ SD</string>
     <string name="quality_wm">🏷️ Marca</string>
-    <string name="download_video">⬇ Descargar video</string>
-    <string name="download_audio">🎵 Guardar Audio MP3</string>
+    <string name="download_video">Video HD</string>
+    <string name="download_audio">Audio MP3</string>
     <string name="audio_player_title">Audio original</string>
     <string name="audio_time_default">00:00 / 00:00</string>
     <string name="preview_audio_play">Escuchar audio ▶</string>
