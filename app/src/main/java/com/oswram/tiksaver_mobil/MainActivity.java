@@ -22,7 +22,6 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.VideoView;
 
@@ -108,8 +107,7 @@ public class MainActivity extends AppCompatActivity {
     private View audioPlayerContainer;
     private TextView audioStatusLabel;
     private TextView audioTimeText;
-    private SeekBar audioSeekBar;
-    private boolean isUserSeekingAudio = false;
+    private AudioWaveformView audioWaveformView;
     private boolean isAudioPrepared = false;
     private String currentLoadedAudioUrl = "";
 
@@ -200,7 +198,7 @@ public class MainActivity extends AppCompatActivity {
         audioPlayerContainer = findViewById(R.id.audioPlayerContainer);
         audioStatusLabel = findViewById(R.id.audioStatusLabel);
         audioTimeText = findViewById(R.id.audioTimeText);
-        audioSeekBar = findViewById(R.id.audioSeekBar);
+        audioWaveformView = findViewById(R.id.audioWaveformView);
 
         // Quality selector
         qualitySelectorContainer = findViewById(R.id.qualitySelectorContainer);
@@ -228,28 +226,23 @@ public class MainActivity extends AppCompatActivity {
         playPreviewOverlay.setOnClickListener(v -> startVideoPreview());
         closePreviewButton.setOnClickListener(v -> stopVideoPreview());
 
-        audioSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+        audioWaveformView.setOnWaveformSeekListener(new AudioWaveformView.OnWaveformSeekListener() {
             @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (fromUser && isAudioPrepared && audioMediaPlayer != null) {
+            public void onSeekPreview(int progressPercent) {
+                if (isAudioPrepared && audioMediaPlayer != null) {
                     int duration = audioMediaPlayer.getDuration();
-                    int newPos = (int) ((progress / 100.0) * duration);
+                    int newPos = (int) ((progressPercent / 100.0) * duration);
                     updateAudioTimeDisplay(newPos, duration);
                 }
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-                isUserSeekingAudio = true;
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                isUserSeekingAudio = false;
+            public void onSeekCommitted(int progressPercent) {
                 if (isAudioPrepared && audioMediaPlayer != null) {
                     int duration = audioMediaPlayer.getDuration();
-                    int newPos = (int) ((seekBar.getProgress() / 100.0) * duration);
+                    int newPos = (int) ((progressPercent / 100.0) * duration);
                     audioMediaPlayer.seekTo(newPos);
+                    updateAudioTimeDisplay(newPos, duration);
                 }
             }
         });
@@ -784,6 +777,9 @@ public class MainActivity extends AppCompatActivity {
                 if (previewAudioButton != null) {
                     previewAudioButton.setText(R.string.play_symbol);
                 }
+                if (audioWaveformView != null) {
+                    audioWaveformView.setPlaying(false);
+                }
                 if (audioStatusLabel != null) {
                     audioStatusLabel.setText(R.string.audio_player_title);
                 }
@@ -792,6 +788,9 @@ public class MainActivity extends AppCompatActivity {
                 audioMediaPlayer.start();
                 if (previewAudioButton != null) {
                     previewAudioButton.setText(R.string.pause_symbol);
+                }
+                if (audioWaveformView != null) {
+                    audioWaveformView.setPlaying(true);
                 }
                 if (audioStatusLabel != null) {
                     audioStatusLabel.setText(R.string.audio_player_title);
@@ -834,6 +833,9 @@ public class MainActivity extends AppCompatActivity {
                 if (previewAudioButton != null) {
                     previewAudioButton.setText(R.string.pause_symbol);
                 }
+                if (audioWaveformView != null) {
+                    audioWaveformView.setPlaying(true);
+                }
                 if (audioStatusLabel != null) {
                     audioStatusLabel.setText(R.string.audio_player_title);
                 }
@@ -846,8 +848,9 @@ public class MainActivity extends AppCompatActivity {
                 if (previewAudioButton != null) {
                     previewAudioButton.setText(R.string.play_symbol);
                 }
-                if (audioSeekBar != null) {
-                    audioSeekBar.setProgress(0);
+                if (audioWaveformView != null) {
+                    audioWaveformView.setPlaying(false);
+                    audioWaveformView.setProgress(0);
                 }
                 if (isAudioPrepared) {
                     mp.seekTo(0);
@@ -870,12 +873,12 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateAudioSeekProgress() {
         if (audioMediaPlayer != null && isAudioPrepared && audioMediaPlayer.isPlaying()) {
-            if (!isUserSeekingAudio) {
+            if (audioWaveformView == null || !audioWaveformView.isUserSeeking()) {
                 int current = audioMediaPlayer.getCurrentPosition();
                 int duration = audioMediaPlayer.getDuration();
-                if (duration > 0 && audioSeekBar != null) {
+                if (duration > 0 && audioWaveformView != null) {
                     int progress = (int) ((current * 100L) / duration);
-                    audioSeekBar.setProgress(progress);
+                    audioWaveformView.setProgress(progress);
                 }
                 updateAudioTimeDisplay(current, duration);
             }
@@ -913,8 +916,9 @@ public class MainActivity extends AppCompatActivity {
         if (audioStatusLabel != null) {
             audioStatusLabel.setText(R.string.audio_player_title);
         }
-        if (audioSeekBar != null) {
-            audioSeekBar.setProgress(0);
+        if (audioWaveformView != null) {
+            audioWaveformView.setPlaying(false);
+            audioWaveformView.setProgress(0);
         }
         if (audioTimeText != null) {
             audioTimeText.setText(R.string.audio_time_default);

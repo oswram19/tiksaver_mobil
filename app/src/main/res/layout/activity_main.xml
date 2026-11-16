@@ -565,17 +565,13 @@
                                     android:textStyle="bold" />
                             </LinearLayout>
 
-                            <SeekBar
-                                android:id="@+id/audioSeekBar"
+                            <com.oswram.tiksaver_mobil.AudioWaveformView
+                                android:id="@+id/audioWaveformView"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:max="100"
-                                android:paddingStart="6dp"
-                                android:paddingEnd="6dp"
-                                android:progress="0"
-                                android:progressTint="@color/tik_brand"
-                                android:thumbTint="@color/tik_brand" />
+                                android:layout_height="26dp"
+                                android:layout_marginTop="4dp"
+                                android:paddingStart="4dp"
+                                android:paddingEnd="4dp" />
                         </LinearLayout>
                     </LinearLayout>
 
