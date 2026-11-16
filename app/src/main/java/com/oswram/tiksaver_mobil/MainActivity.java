@@ -28,17 +28,23 @@ import android.widget.VideoView;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.card.MaterialCardView;
 
 import android.app.Dialog;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.view.Gravity;
 import android.view.ViewGroup;
 
@@ -134,6 +140,10 @@ public class MainActivity extends AppCompatActivity {
     private boolean isCompletedProgressVisible;
     private long activeDownloadId = -1L;
     private String activeDownloadKind = "archivo";
+    private boolean activeDownloadIsAudio = false;
+    private boolean lastCompletedWasAudio = false;
+    private int activeDownloadPercent = -1;
+    private boolean lastStatusIsError = false;
     private boolean isDownloadReceiverRegistered;
     private BroadcastReceiver downloadReceiver;
     private String lastDetectedUrl = "";
@@ -144,10 +154,14 @@ public class MainActivity extends AppCompatActivity {
     private final Runnable hideCompletedProgressRunnable = () -> {
         isCompletedProgressVisible = false;
         refreshProgressBarState();
+        updateDownloadButtons();
     };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            lastDetectedUrl = savedInstanceState.getString("last_detected_url", "");
+        }
         boolean isDarkTheme = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
                 .getBoolean("dark_mode_enabled", false);
         AppCompatDelegate.setDefaultNightMode(
@@ -230,6 +244,7 @@ public class MainActivity extends AppCompatActivity {
                         .edit()
                         .putBoolean("dark_mode_enabled", nextDark)
                         .apply();
+                applyLiveTheme(nextDark);
                 AppCompatDelegate.setDefaultNightMode(
                         nextDark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
                 );
@@ -359,8 +374,225 @@ public class MainActivity extends AppCompatActivity {
 
         setLoading(false);
         setVideoInfo(null);
+        applyLiveTheme(isDarkTheme);
 
         handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("last_detected_url", lastDetectedUrl);
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        boolean isDark = (newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        applyLiveTheme(isDark);
+    }
+
+    private void applyLiveTheme(boolean isDark) {
+        Configuration config = new Configuration(getResources().getConfiguration());
+        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+                | (isDark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+        Context themedCtx = createConfigurationContext(config);
+
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(!isDark);
+        insetsController.setAppearanceLightNavigationBars(!isDark);
+
+        int appBg = ContextCompat.getColor(themedCtx, R.color.app_background);
+        int textPrimary = ContextCompat.getColor(themedCtx, R.color.text_primary);
+        int textSecondary = ContextCompat.getColor(themedCtx, R.color.text_secondary);
+        int btnSecondaryBg = ContextCompat.getColor(themedCtx, R.color.button_secondary_bg);
+        int btnSecondaryText = ContextCompat.getColor(themedCtx, R.color.button_secondary_text);
+        int dividerColor = ContextCompat.getColor(themedCtx, R.color.line_divider);
+        int brandColor = ContextCompat.getColor(themedCtx, R.color.tik_brand);
+        int statusColor = ContextCompat.getColor(themedCtx, lastStatusIsError ? R.color.status_error : R.color.status_normal);
+
+        View mainRoot = findViewById(R.id.main);
+        if (mainRoot != null) {
+            mainRoot.setBackgroundColor(appBg);
+        }
+
+        TextView headerTitle = findViewById(R.id.headerTitleText);
+        if (headerTitle != null) {
+            headerTitle.setTextColor(textPrimary);
+        }
+
+        ImageView historyBtn = findViewById(R.id.historyButton);
+        if (historyBtn != null) {
+            historyBtn.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
+            historyBtn.setImageTintList(ColorStateList.valueOf(textPrimary));
+        }
+
+        TextView themeBtn = findViewById(R.id.themeToggleButton);
+        if (themeBtn != null) {
+            themeBtn.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
+            themeBtn.setTextColor(btnSecondaryText);
+            themeBtn.setText(isDark ? R.string.theme_toggle_dark : R.string.theme_toggle_light);
+        }
+
+        View mainCard = findViewById(R.id.mainCardLayout);
+        if (mainCard != null) {
+            mainCard.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_white_card));
+        }
+
+        TextView autoDetectLbl = findViewById(R.id.autoDetectLabel);
+        if (autoDetectLbl != null) {
+            autoDetectLbl.setTextColor(textSecondary);
+        }
+
+        if (autoPasteSwitch != null) {
+            autoPasteSwitch.setTrackTintList(ColorStateList.valueOf(dividerColor));
+        }
+
+        View inputContainer = findViewById(R.id.urlInputContainer);
+        if (inputContainer != null) {
+            inputContainer.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_input));
+        }
+
+        if (urlInput != null) {
+            urlInput.setTextColor(textPrimary);
+        }
+
+        if (clearButton != null) {
+            clearButton.setImageTintList(ColorStateList.valueOf(textSecondary));
+        }
+
+        if (pasteButton != null) {
+            pasteButton.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
+            pasteButton.setTextColor(btnSecondaryText);
+        }
+
+        if (formatInfoText != null) {
+            formatInfoText.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_input));
+            formatInfoText.setTextColor(textSecondary);
+        }
+
+        if (statusText != null) {
+            statusText.setTextColor(statusColor);
+        }
+
+        if (videoPreviewContainer instanceof MaterialCardView) {
+            MaterialCardView previewCard = (MaterialCardView) videoPreviewContainer;
+            previewCard.setCardBackgroundColor(btnSecondaryBg);
+            previewCard.setStrokeColor(ColorStateList.valueOf(dividerColor));
+        }
+
+        if (playPreviewOverlay instanceof ViewGroup) {
+            playPreviewOverlay.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
+            ViewGroup overlayGroup = (ViewGroup) playPreviewOverlay;
+            if (overlayGroup.getChildCount() > 1 && overlayGroup.getChildAt(1) instanceof TextView) {
+                ((TextView) overlayGroup.getChildAt(1)).setTextColor(btnSecondaryText);
+            }
+        }
+
+        if (imageSelectionCountText != null) {
+            imageSelectionCountText.setTextColor(textPrimary);
+        }
+        if (selectAllImagesButton != null) {
+            selectAllImagesButton.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
+            selectAllImagesButton.setTextColor(btnSecondaryText);
+        }
+
+        if (authorNameText != null) {
+            authorNameText.setTextColor(textPrimary);
+        }
+        if (authorUniqueIdText != null) {
+            authorUniqueIdText.setTextColor(textSecondary);
+        }
+        if (durationBadgeText != null) {
+            durationBadgeText.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_paste_button));
+            durationBadgeText.setTextColor(btnSecondaryText);
+        }
+        if (titleText != null) {
+            titleText.setTextColor(textPrimary);
+        }
+        if (createDateText != null) {
+            createDateText.setTextColor(textSecondary);
+        }
+
+        TextView[] statViews = {statsLikesText, statsCommentsText, statsSharesText, statsViewsText};
+        for (TextView sv : statViews) {
+            if (sv != null) {
+                sv.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_stat_pill));
+                sv.setTextColor(textPrimary);
+            }
+        }
+
+        if (audioPlayerContainer != null) {
+            audioPlayerContainer.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_stat_pill));
+        }
+        if (audioStatusLabel != null) {
+            audioStatusLabel.setTextColor(textPrimary);
+        }
+        if (audioTimeText != null) {
+            audioTimeText.setTextColor(textSecondary);
+        }
+        if (audioWaveformView != null) {
+            audioWaveformView.updateThemeColors(brandColor, dividerColor);
+        }
+
+        TextView qualityTitle = findViewById(R.id.qualitySelectorTitle);
+        if (qualityTitle != null) {
+            qualityTitle.setTextColor(textPrimary);
+        }
+
+        RadioButton[] radios = {radioQualityHd, radioQualitySd, radioQualityWm};
+        for (RadioButton rb : radios) {
+            if (rb != null) {
+                rb.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_quality_pill));
+                rb.setTextColor(textPrimary);
+            }
+        }
+
+        if (downloadAudioButton != null) {
+            downloadAudioButton.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_secondary_download_button));
+            downloadAudioButton.setTextColor(btnSecondaryText);
+        }
+
+        ViewGroup featuresGroup = findViewById(R.id.featuresContainer);
+        if (featuresGroup != null) {
+            int count = featuresGroup.getChildCount();
+            for (int i = 0; i < count; i++) {
+                View child = featuresGroup.getChildAt(i);
+                if (child instanceof ViewGroup) {
+                    child.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_white_card));
+                    ViewGroup cardGroup = (ViewGroup) child;
+                    if (cardGroup.getChildCount() >= 3) {
+                        View iconView = cardGroup.getChildAt(0);
+                        View titleView = cardGroup.getChildAt(1);
+                        View descView = cardGroup.getChildAt(2);
+                        iconView.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_feature_icon));
+                        if (titleView instanceof TextView) {
+                            ((TextView) titleView).setTextColor(textPrimary);
+                        }
+                        if (descView instanceof TextView) {
+                            ((TextView) descView).setTextColor(textSecondary);
+                        }
+                    }
+                }
+            }
+        }
+
+        View bottomSection = findViewById(R.id.bottomSectionContainer);
+        if (bottomSection != null) {
+            bottomSection.setBackground(AppCompatResources.getDrawable(themedCtx, R.drawable.bg_page_bottom));
+        }
+        TextView howTitle = findViewById(R.id.howItWorksTitleText);
+        if (howTitle != null) {
+            howTitle.setTextColor(textPrimary);
+        }
+        TextView howDesc = findViewById(R.id.howItWorksDescText);
+        if (howDesc != null) {
+            howDesc.setTextColor(textSecondary);
+        }
+        if (imageSelectionAdapter != null && imageSelectionAdapter.getItemCount() > 0) {
+            imageSelectionAdapter.notifyItemRangeChanged(0, imageSelectionAdapter.getItemCount());
+        }
     }
 
     @Override
@@ -551,8 +783,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setStatus(String message, boolean isError) {
+        lastStatusIsError = isError;
         statusText.setText(message);
-        statusText.setTextColor(ContextCompat.getColor(this, isError ? R.color.status_error : R.color.status_normal));
+        boolean isDark = getSharedPreferences("tiksave_prefs", MODE_PRIVATE)
+                .getBoolean("dark_mode_enabled", false);
+        Configuration config = new Configuration(getResources().getConfiguration());
+        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+                | (isDark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+        Context themedCtx = createConfigurationContext(config);
+        statusText.setTextColor(ContextCompat.getColor(themedCtx, isError ? R.color.status_error : R.color.status_normal));
     }
 
     private void observeViewModel() {
@@ -1084,9 +1323,11 @@ public class MainActivity extends AppCompatActivity {
                 downloadVideoButton.setEnabled(allowDownloads);
                 downloadVideoButton.setAlpha(allowDownloads ? 1f : 0.65f);
                 if (selectedCount == totalCount) {
-                    downloadVideoButton.setText(totalCount == 1 ? "Descargar imagen" : "Descargar todas (" + totalCount + ")");
+                    downloadVideoButton.setText(totalCount == 1
+                            ? "⬇ Descargar Imagen • JPG"
+                            : "⬇ Descargar Todas (" + totalCount + " fotos)");
                 } else {
-                    downloadVideoButton.setText("Descargar seleccionadas (" + selectedCount + ")");
+                    downloadVideoButton.setText("⬇ Descargar Seleccionadas (" + selectedCount + " fotos)");
                 }
             }
         }
@@ -1101,6 +1342,7 @@ public class MainActivity extends AppCompatActivity {
         return String.format(Locale.US, "%02d:%02d", minutes, seconds);
     }
 
+    @SuppressLint("SetTextI18n")
     private void updateDownloadButtons() {
         boolean allowDownloads = !isLoading && !isDownloadInProgress;
 
@@ -1109,13 +1351,31 @@ public class MainActivity extends AppCompatActivity {
             int totalCount = currentVideoInfo.getImageUrls().size();
             updateImageSelectionUI(selectedCount, totalCount);
         } else {
-            String selectedSize = getSelectedVideoSizeLabel();
-            String buttonLabel = "Descargar video" + (selectedSize.isEmpty() ? "" : " (" + selectedSize + ")");
-            downloadVideoButton.setText(buttonLabel);
+            if (isDownloadInProgress && !activeDownloadIsAudio) {
+                String pctStr = activeDownloadPercent >= 0 ? " " + activeDownloadPercent + "%" : "...";
+                downloadVideoButton.setText("⏳ Descargando Video" + pctStr);
+            } else if (isCompletedProgressVisible && !lastCompletedWasAudio) {
+                downloadVideoButton.setText("✅ ¡Video Descargado!");
+            } else {
+                String qualityLabel = getQualityLabel();
+                String selectedSize = getSelectedVideoSizeLabel();
+                String buttonLabel = "⬇ Descargar Video " + qualityLabel
+                        + (selectedSize.isEmpty() ? "" : " • " + selectedSize);
+                downloadVideoButton.setText(buttonLabel);
+            }
 
             boolean hasVideoUrl = currentVideoInfo != null && !getSelectedVideoUrl().isEmpty();
             downloadVideoButton.setEnabled(allowDownloads && hasVideoUrl);
             downloadVideoButton.setAlpha(downloadVideoButton.isEnabled() ? 1f : 0.65f);
+        }
+
+        if (isDownloadInProgress && activeDownloadIsAudio) {
+            String pctStr = activeDownloadPercent >= 0 ? " " + activeDownloadPercent + "%" : "...";
+            downloadAudioButton.setText("⏳ Guardando Audio MP3" + pctStr);
+        } else if (isCompletedProgressVisible && lastCompletedWasAudio) {
+            downloadAudioButton.setText("✅ ¡Audio MP3 Guardado!");
+        } else {
+            downloadAudioButton.setText(R.string.download_audio);
         }
 
         boolean hasAudioUrl = currentVideoInfo != null && isHttpsUrl(currentVideoInfo.getAudioUrl());
@@ -1377,6 +1637,8 @@ public class MainActivity extends AppCompatActivity {
         progressHandler.removeCallbacks(hideCompletedProgressRunnable);
         activeDownloadId = downloadId;
         activeDownloadKind = kind;
+        activeDownloadIsAudio = "audio".equalsIgnoreCase(kind);
+        activeDownloadPercent = 0;
         isDownloadInProgress = true;
         isCompletedProgressVisible = false;
         analysisProgressBar.setIndeterminate(false);
@@ -1392,6 +1654,7 @@ public class MainActivity extends AppCompatActivity {
         isDownloadInProgress = false;
         isCompletedProgressVisible = false;
         activeDownloadId = -1L;
+        activeDownloadPercent = -1;
         progressHandler.removeCallbacks(downloadProgressRunnable);
         progressHandler.removeCallbacks(hideCompletedProgressRunnable);
         refreshProgressBarState();
@@ -1399,16 +1662,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showCompletedProgress() {
+        lastCompletedWasAudio = activeDownloadIsAudio;
         isDownloadInProgress = false;
         isCompletedProgressVisible = true;
         activeDownloadId = -1L;
+        activeDownloadPercent = 100;
         progressHandler.removeCallbacks(downloadProgressRunnable);
         analysisProgressBar.setIndeterminate(false);
         analysisProgressBar.setProgress(100, true);
         refreshProgressBarState();
         updateDownloadButtons();
         progressHandler.removeCallbacks(hideCompletedProgressRunnable);
-        progressHandler.postDelayed(hideCompletedProgressRunnable, 1200L);
+        progressHandler.postDelayed(hideCompletedProgressRunnable, 1600L);
     }
 
     private void updateDownloadProgress() {
@@ -1445,12 +1710,16 @@ public class MainActivity extends AppCompatActivity {
                     if (downloaded >= 0L && total > 0L) {
                         int progress = (int) Math.floor((downloaded * 100.0d) / total);
                         progress = Math.max(0, Math.min(99, progress));
+                        activeDownloadPercent = progress;
                         analysisProgressBar.setIndeterminate(false);
                         analysisProgressBar.setProgress(progress, true);
+                        updateDownloadButtons();
                         setStatus("Descargando " + activeDownloadKind + "... " + progress + "% ("
                                 + formatBytes(downloaded) + " / " + formatBytes(total) + ")", false);
                     } else {
+                        activeDownloadPercent = -1;
                         analysisProgressBar.setIndeterminate(true);
+                        updateDownloadButtons();
                         setStatus("Descargando " + activeDownloadKind + "...", false);
                     }
                 }

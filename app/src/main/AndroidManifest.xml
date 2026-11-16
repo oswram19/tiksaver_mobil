@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -15,6 +14,7 @@
         android:theme="@style/Theme.Tiksaver_mobil">
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -32,8 +32,7 @@
         <activity
             android:name=".HistoryActivity"
             android:exported="false"
-            android:label="Historial"
-            android:screenOrientation="portrait" />
+            android:label="@string/history_title" />
     </application>
 
 </manifest>

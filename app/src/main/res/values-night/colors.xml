@@ -17,5 +17,5 @@
     <color name="tik_line">#333333</color>
     <color name="tik_surface_soft">#1A1A1A</color>
     <color name="tik_icon_bg">#2C1A1E</color>
-    <color name="white">#1E1E1E</color>
+    <color name="white">#FFFFFFFF</color>
 </resources>
