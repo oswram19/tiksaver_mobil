@@ -1,0 +1,501 @@
+Index: gradle/wrapper/gradle-wrapper.properties
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>#Thu Aug 06 18:02:58 CST 2026\r\ndistributionBase=GRADLE_USER_HOME\r\ndistributionPath=wrapper/dists\r\ndistributionSha256Sum=2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb\r\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.4.1-bin.zip\r\nnetworkTimeout=10000\r\nvalidateDistributionUrl=true\r\nzipStoreBase=GRADLE_USER_HOME\r\nzipStorePath=wrapper/dists\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+--- a/gradle/wrapper/gradle-wrapper.properties	(revision c92ef7df774bcf2c410d4c9058d2f2af64b60024)
++++ b/gradle/wrapper/gradle-wrapper.properties	(date 1794788626722)
+@@ -1,8 +1,8 @@
+ #Thu Aug 06 18:02:58 CST 2026
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionSha256Sum=2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
++distributionSha256Sum=bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+Index: app/src/main/res/layout/activity_main.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<androidx.constraintlayout.widget.ConstraintLayout xmlns:android=\"http://schemas.android.com/apk/res/android\"\r\n    xmlns:app=\"http://schemas.android.com/apk/res-auto\"\r\n    xmlns:tools=\"http://schemas.android.com/tools\"\r\n    android:id=\"@+id/main\"\r\n    android:layout_width=\"match_parent\"\r\n    android:layout_height=\"match_parent\"\r\n    android:background=\"@color/app_background\"\r\n    tools:context=\".MainActivity\">\r\n\r\n    <ScrollView\r\n        android:layout_width=\"0dp\"\r\n        android:layout_height=\"0dp\"\r\n        android:fillViewport=\"true\"\r\n        app:layout_constraintBottom_toBottomOf=\"parent\"\r\n        app:layout_constraintEnd_toEndOf=\"parent\"\r\n        app:layout_constraintStart_toStartOf=\"parent\"\r\n        app:layout_constraintTop_toTopOf=\"parent\">\r\n\r\n        <LinearLayout\r\n            android:layout_width=\"match_parent\"\r\n            android:layout_height=\"wrap_content\"\r\n            android:orientation=\"vertical\">\r\n\r\n            <LinearLayout\r\n                android:layout_width=\"match_parent\"\r\n                android:layout_height=\"64dp\"\r\n                android:gravity=\"center_vertical\"\r\n                android:orientation=\"horizontal\"\r\n                android:paddingStart=\"20dp\"\r\n                android:paddingEnd=\"20dp\">\r\n\r\n                <TextView\r\n                    android:layout_width=\"32dp\"\r\n                    android:layout_height=\"32dp\"\r\n                    android:background=\"@drawable/bg_logo_mark\"\r\n                    android:gravity=\"center\"\r\n                    android:text=\"T\"\r\n                    android:textColor=\"@color/white\"\r\n                    android:textSize=\"18sp\"\r\n                    android:textStyle=\"bold\" />\r\n\r\n                <TextView\r\n                    android:layout_width=\"0dp\"\r\n                    android:layout_height=\"wrap_content\"\r\n                    android:layout_marginStart=\"10dp\"\r\n                    android:layout_weight=\"1\"\r\n                    android:text=\"TikSave\"\r\n                    android:textColor=\"@color/text_primary\"\r\n                    android:textSize=\"22sp\"\r\n                    android:textStyle=\"bold\" />\r\n\r\n                <ImageView\r\n                    android:id=\"@+id/historyButton\"\r\n                    android:layout_width=\"44dp\"\r\n                    android:layout_height=\"38dp\"\r\n                    android:layout_marginEnd=\"10dp\"\r\n                    android:background=\"@drawable/bg_paste_button\"\r\n                    android:contentDescription=\"Ver historial\"\r\n                    android:padding=\"8dp\"\r\n                    android:scaleType=\"fitCenter\"\r\n                    android:src=\"@drawable/ic_history\"\r\n                    app:tint=\"@color/text_primary\" />\r\n\r\n                <TextView\r\n                    android:layout_width=\"wrap_content\"\r\n                    android:layout_height=\"38dp\"\r\n                    android:background=\"@drawable/bg_paste_button\"\r\n                    android:gravity=\"center\"\r\n                    android:paddingStart=\"14dp\"\r\n                    android:paddingEnd=\"14dp\"\r\n                    android:text=\"ES\"\r\n                    android:textColor=\"@color/button_secondary_text\"\r\n                    android:textSize=\"14sp\"\r\n                    android:textStyle=\"bold\" />\r\n            </LinearLayout>\r\n\r\n            <LinearLayout\r\n                android:layout_width=\"match_parent\"\r\n                android:layout_height=\"wrap_content\"\r\n                android:background=\"@drawable/bg_hero_gradient\"\r\n                android:gravity=\"center\"\r\n                android:orientation=\"vertical\"\r\n                android:paddingStart=\"18dp\"\r\n                android:paddingTop=\"58dp\"\r\n                android:paddingEnd=\"18dp\"\r\n                android:paddingBottom=\"62dp\">\r\n\r\n                <TextView\r\n                    android:layout_width=\"match_parent\"\r\n                    android:layout_height=\"wrap_content\"\r\n                    android:gravity=\"center\"\r\n                    android:lineSpacingExtra=\"2dp\"\r\n                    android:text=\"TikTok Video Downloader\"\r\n                    android:textColor=\"@color/white\"\r\n                    android:textSize=\"40sp\"\r\n                    android:textStyle=\"bold\" />\r\n\r\n                <TextView\r\n                    android:layout_width=\"match_parent\"\r\n                    android:layout_height=\"wrap_content\"\r\n                    android:layout_marginTop=\"16dp\"\r\n                    android:gravity=\"center\"\r\n                    android:text=\"Descarga videos propios o autorizados desde un enlace de TikTok\"\r\n                    android:textColor=\"#FDEAF0\"\r\n                    android:textSize=\"17sp\" />\r\n\r\n                <LinearLayout\r\n                    android:layout_width=\"match_parent\"\r\n                    android:layout_height=\"wrap_content\"\r\n                    android:layout_marginTop=\"30dp\"\r\n                    android:background=\"@drawable/bg_white_card\"\r\n                    android:elevation=\"10dp\"\r\n                    android:orientation=\"vertical\"\r\n                    android:padding=\"10dp\">\r\n\r\n                    <LinearLayout\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"wrap_content\"\r\n                        android:layout_marginBottom=\"8dp\"\r\n                        android:layout_marginStart=\"4dp\"\r\n                        android:gravity=\"center_vertical\"\r\n                        android:orientation=\"horizontal\">\r\n\r\n                        <TextView\r\n                            android:layout_width=\"0dp\"\r\n                            android:layout_height=\"wrap_content\"\r\n                            android:layout_weight=\"1\"\r\n                            android:text=\"Auto-detectar enlaces\"\r\n                            android:textColor=\"@color/text_secondary\"\r\n                            android:textSize=\"13sp\"\r\n                            android:textStyle=\"bold\" />\r\n\r\n                        <androidx.appcompat.widget.SwitchCompat\r\n                            android:id=\"@+id/autoPasteSwitch\"\r\n                            android:layout_width=\"wrap_content\"\r\n                            android:layout_height=\"wrap_content\"\r\n                            android:checked=\"true\"\r\n                            app:thumbTint=\"@color/tik_brand\"\r\n                            app:trackTint=\"@color/tik_line\" />\r\n                    </LinearLayout>\r\n\r\n                    <LinearLayout\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"58dp\"\r\n                        android:background=\"@drawable/bg_input\"\r\n                        android:gravity=\"center_vertical\"\r\n                        android:orientation=\"horizontal\">\r\n\r\n                        <EditText\r\n                            android:id=\"@+id/urlInput\"\r\n                            android:layout_width=\"0dp\"\r\n                            android:layout_height=\"match_parent\"\r\n                            android:layout_weight=\"1\"\r\n                            android:background=\"@android:color/transparent\"\r\n                            android:hint=\"Pega el enlace del video\"\r\n                            android:inputType=\"textUri\"\r\n                            android:paddingStart=\"15dp\"\r\n                            android:paddingEnd=\"10dp\"\r\n                            android:singleLine=\"true\"\r\n                            android:textColor=\"@color/text_primary\"\r\n                            android:textColorHint=\"@color/tik_input_hint\"\r\n                            android:textSize=\"16sp\" />\r\n\r\n                        <ImageView\r\n                            android:id=\"@+id/clearButton\"\r\n                            android:layout_width=\"40dp\"\r\n                            android:layout_height=\"40dp\"\r\n                            android:layout_marginEnd=\"4dp\"\r\n                            android:background=\"?attr/selectableItemBackgroundBorderless\"\r\n                            android:contentDescription=\"Limpiar\"\r\n                            android:padding=\"10dp\"\r\n                            android:src=\"@drawable/ic_clear\"\r\n                            android:visibility=\"gone\"\r\n                            app:tint=\"@color/text_secondary\"\r\n                            tools:visibility=\"visible\" />\r\n\r\n                        <TextView\r\n                            android:id=\"@+id/pasteButton\"\r\n                            android:layout_width=\"92dp\"\r\n                            android:layout_height=\"46dp\"\r\n                            android:layout_marginEnd=\"6dp\"\r\n                            android:background=\"@drawable/bg_paste_button\"\r\n                            android:gravity=\"center\"\r\n                            android:text=\"Pegar\"\r\n                            android:textColor=\"@color/button_secondary_text\"\r\n                            android:textSize=\"15sp\"\r\n                            android:textStyle=\"bold\" />\r\n                    </LinearLayout>\r\n\r\n                    <TextView\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"50dp\"\r\n                        android:layout_marginTop=\"10dp\"\r\n                        android:background=\"@drawable/bg_input\"\r\n                        android:gravity=\"center_vertical\"\r\n                        android:paddingStart=\"15dp\"\r\n                        android:paddingEnd=\"15dp\"\r\n                        android:text=\"MP4 HD + audio\"\r\n                        android:textColor=\"@color/text_secondary\"\r\n                        android:textSize=\"15sp\"\r\n                        android:textStyle=\"bold\" />\r\n\r\n                    <TextView\r\n                        android:id=\"@+id/downloadButton\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"58dp\"\r\n                        android:layout_marginTop=\"10dp\"\r\n                        android:background=\"@drawable/bg_dark_button\"\r\n                        android:gravity=\"center\"\r\n                        android:text=\"Descargar\"\r\n                        android:textColor=\"@color/button_primary_text\"\r\n                        android:textSize=\"17sp\"\r\n                        android:textStyle=\"bold\" />\r\n\r\n                    <ProgressBar\r\n                        android:id=\"@+id/analysisProgressBar\"\r\n                        style=\"?android:attr/progressBarStyleHorizontal\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"wrap_content\"\r\n                        android:layout_marginTop=\"10dp\"\r\n                        android:max=\"100\"\r\n                        android:progress=\"0\"\r\n                        android:visibility=\"gone\" />\r\n\r\n                    <TextView\r\n                        android:id=\"@+id/statusText\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"wrap_content\"\r\n                        android:layout_marginTop=\"10dp\"\r\n                        android:gravity=\"center\"\r\n                        android:minHeight=\"24dp\"\r\n                        android:textColor=\"@color/text_secondary\"\r\n                        android:textSize=\"13sp\"\r\n                        tools:text=\"Listo para descargar.\" />\r\n\r\n                    <ImageView\r\n                        android:id=\"@+id/coverImageView\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"190dp\"\r\n                        android:layout_marginTop=\"10dp\"\r\n                        android:adjustViewBounds=\"true\"\r\n                        android:contentDescription=\"Portada del video\"\r\n                        android:scaleType=\"centerCrop\" />\r\n\r\n                    <TextView\r\n                        android:id=\"@+id/titleText\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"wrap_content\"\r\n                        android:layout_marginTop=\"10dp\"\r\n                        android:textColor=\"@color/text_primary\"\r\n                        android:textSize=\"15sp\"\r\n                        android:textStyle=\"bold\"\r\n                        tools:text=\"Título del video\" />\r\n\r\n                    <TextView\r\n                        android:id=\"@+id/authorText\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"wrap_content\"\r\n                        android:layout_marginTop=\"4dp\"\r\n                        android:textColor=\"@color/text_secondary\"\r\n                        android:textSize=\"14sp\"\r\n                        tools:text=\"Autor: @cuenta\" />\r\n\r\n                    <TextView\r\n                        android:id=\"@+id/durationText\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"wrap_content\"\r\n                        android:layout_marginTop=\"2dp\"\r\n                        android:textColor=\"@color/text_secondary\"\r\n                        android:textSize=\"14sp\"\r\n                        tools:text=\"Duración: 00:15\" />\r\n\r\n                    <TextView\r\n                        android:id=\"@+id/downloadVideoButton\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"50dp\"\r\n                        android:layout_marginTop=\"10dp\"\r\n                        android:background=\"@drawable/bg_dark_button\"\r\n                        android:enabled=\"false\"\r\n                        android:gravity=\"center\"\r\n                        android:text=\"Descargar video\"\r\n                        android:textColor=\"@color/button_primary_text\"\r\n                        android:textSize=\"15sp\"\r\n                        android:textStyle=\"bold\" />\r\n\r\n                    <TextView\r\n                        android:id=\"@+id/downloadAudioButton\"\r\n                        android:layout_width=\"match_parent\"\r\n                        android:layout_height=\"50dp\"\r\n                        android:layout_marginTop=\"8dp\"\r\n                        android:background=\"@drawable/bg_paste_button\"\r\n                        android:enabled=\"false\"\r\n                        android:gravity=\"center\"\r\n                        android:text=\"Descargar audio\"\r\n                        android:textColor=\"@color/button_secondary_text\"\r\n                        android:textSize=\"15sp\"\r\n                        android:textStyle=\"bold\" />\r\n                </LinearLayout>\r\n\r\n                <TextView\r\n                    android:layout_width=\"match_parent\"\r\n                    android:layout_height=\"wrap_content\"\r\n                    android:layout_marginTop=\"16dp\"\r\n                    android:gravity=\"center\"\r\n                    android:text=\"Usa TikSave únicamente con contenido propio, autorizado o permitido.\"\r\n                    android:textColor=\"#FDEAF0\"\r\n                    android:textSize=\"12sp\" />\r\n            </LinearLayout>\r\n\r\n            <LinearLayout\r\n                android:layout_width=\"match_parent\"\r\n                android:layout_height=\"wrap_content\"\r\n                android:orientation=\"vertical\"\r\n                android:paddingStart=\"18dp\"\r\n                android:paddingTop=\"28dp\"\r\n                android:paddingEnd=\"18dp\"\r\n                android:paddingBottom=\"18dp\">\r\n\r\n                <include layout=\"@layout/item_feature_quick\" />\r\n\r\n                <include layout=\"@layout/item_feature_watermark\" />\r\n\r\n                <include layout=\"@layout/item_feature_format\" />\r\n            </LinearLayout>\r\n\r\n            <LinearLayout\r\n                android:layout_width=\"match_parent\"\r\n                android:layout_height=\"wrap_content\"\r\n                android:background=\"@drawable/bg_page_bottom\"\r\n                android:orientation=\"vertical\"\r\n                android:paddingStart=\"20dp\"\r\n                android:paddingTop=\"34dp\"\r\n                android:paddingEnd=\"20dp\"\r\n                android:paddingBottom=\"42dp\">\r\n\r\n                <TextView\r\n                    android:layout_width=\"match_parent\"\r\n                    android:layout_height=\"wrap_content\"\r\n                    android:gravity=\"center\"\r\n                    android:text=\"¿Cómo funciona?\"\r\n                    android:textColor=\"@color/text_primary\"\r\n                    android:textSize=\"28sp\"\r\n                    android:textStyle=\"bold\" />\r\n\r\n                <TextView\r\n                    android:layout_width=\"match_parent\"\r\n                    android:layout_height=\"wrap_content\"\r\n                    android:layout_marginTop=\"14dp\"\r\n                    android:text=\"1. Copia el enlace del video permitido en TikTok.\\n2. Pégalo en el campo superior.\\n3. Toca Descargar y guarda el archivo.\"\r\n                    android:textColor=\"@color/text_secondary\"\r\n                    android:textSize=\"16sp\" />\r\n            </LinearLayout>\r\n        </LinearLayout>\r\n    </ScrollView>\r\n</androidx.constraintlayout.widget.ConstraintLayout>\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/res/layout/activity_main.xml b/app/src/main/res/layout/activity_main.xml
+--- a/app/src/main/res/layout/activity_main.xml	(revision c92ef7df774bcf2c410d4c9058d2f2af64b60024)
++++ b/app/src/main/res/layout/activity_main.xml	(date 1794792309748)
+@@ -189,6 +189,7 @@
+                     </LinearLayout>
+ 
+                     <TextView
++                        android:id="@+id/formatInfoText"
+                         android:layout_width="match_parent"
+                         android:layout_height="50dp"
+                         android:layout_marginTop="10dp"
+@@ -196,7 +197,7 @@
+                         android:gravity="center_vertical"
+                         android:paddingStart="15dp"
+                         android:paddingEnd="15dp"
+-                        android:text="MP4 HD + audio"
++                        android:text="MP4 HD / Imágenes JPG + audio"
+                         android:textColor="@color/text_secondary"
+                         android:textSize="15sp"
+                         android:textStyle="bold" />
+@@ -234,42 +235,323 @@
+                         android:textSize="13sp"
+                         tools:text="Listo para descargar." />
+ 
+-                    <ImageView
+-                        android:id="@+id/coverImageView"
+-                        android:layout_width="match_parent"
+-                        android:layout_height="190dp"
+-                        android:layout_marginTop="10dp"
+-                        android:adjustViewBounds="true"
+-                        android:contentDescription="Portada del video"
+-                        android:scaleType="centerCrop" />
++                    <FrameLayout
++                        android:id="@+id/videoPreviewContainer"
++                        android:layout_width="match_parent"
++                        android:layout_height="220dp"
++                        android:layout_marginTop="10dp"
++                        android:background="@drawable/bg_dark_button">
++
++                        <ImageView
++                            android:id="@+id/coverImageView"
++                            android:layout_width="match_parent"
++                            android:layout_height="match_parent"
++                            android:contentDescription="Portada del video"
++                            android:scaleType="centerCrop" />
+ 
+-                    <TextView
+-                        android:id="@+id/titleText"
++                        <VideoView
++                            android:id="@+id/previewVideoView"
++                            android:layout_width="match_parent"
++                            android:layout_height="match_parent"
++                            android:layout_gravity="center"
++                            android:visibility="gone" />
++
++                        <ProgressBar
++                            android:id="@+id/previewProgressBar"
++                            android:layout_width="48dp"
++                            android:layout_height="48dp"
++                            android:layout_gravity="center"
++                            android:visibility="gone" />
++
++                        <LinearLayout
++                            android:id="@+id/playPreviewOverlay"
++                            android:layout_width="wrap_content"
++                            android:layout_height="wrap_content"
++                            android:layout_gravity="center"
++                            android:background="@drawable/bg_paste_button"
++                            android:clickable="true"
++                            android:focusable="true"
++                            android:gravity="center"
++                            android:paddingStart="16dp"
++                            android:paddingTop="10dp"
++                            android:paddingEnd="18dp"
++                            android:paddingBottom="10dp">
++
++                            <TextView
++                                android:layout_width="wrap_content"
++                                android:layout_height="wrap_content"
++                                android:text="▶"
++                                android:textColor="@color/tik_brand"
++                                android:textSize="18sp"
++                                android:textStyle="bold" />
++
++                            <TextView
++                                android:layout_width="wrap_content"
++                                android:layout_height="wrap_content"
++                                android:layout_marginStart="8dp"
++                                android:text="Vista previa"
++                                android:textColor="@color/button_secondary_text"
++                                android:textSize="14sp"
++                                android:textStyle="bold" />
++                        </LinearLayout>
++
++                        <TextView
++                            android:id="@+id/closePreviewButton"
++                            android:layout_width="wrap_content"
++                            android:layout_height="32dp"
++                            android:layout_gravity="top|end"
++                            android:layout_margin="10dp"
++                            android:background="@drawable/bg_dark_button"
++                            android:gravity="center"
++                            android:paddingStart="12dp"
++                            android:paddingEnd="12dp"
++                            android:text="✕ Cerrar"
++                            android:textColor="@color/white"
++                            android:textSize="12sp"
++                            android:textStyle="bold"
++                            android:visibility="gone" />
++                    </FrameLayout>
++
++                    <LinearLayout
++                        android:id="@+id/imageSelectionContainer"
+                         android:layout_width="match_parent"
+                         android:layout_height="wrap_content"
+                         android:layout_marginTop="10dp"
+-                        android:textColor="@color/text_primary"
+-                        android:textSize="15sp"
+-                        android:textStyle="bold"
+-                        tools:text="Título del video" />
++                        android:orientation="vertical"
++                        android:visibility="gone"
++                        tools:visibility="visible">
++
++                        <LinearLayout
++                            android:layout_width="match_parent"
++                            android:layout_height="wrap_content"
++                            android:layout_marginBottom="8dp"
++                            android:gravity="center_vertical"
++                            android:orientation="horizontal">
++
++                            <TextView
++                                android:id="@+id/imageSelectionCountText"
++                                android:layout_width="0dp"
++                                android:layout_height="wrap_content"
++                                android:layout_weight="1"
++                                android:textColor="@color/text_primary"
++                                android:textSize="14sp"
++                                android:textStyle="bold"
++                                tools:text="Imágenes (3 seleccionadas)" />
++
++                            <TextView
++                                android:id="@+id/selectAllImagesButton"
++                                android:layout_width="wrap_content"
++                                android:layout_height="32dp"
++                                android:background="@drawable/bg_paste_button"
++                                android:gravity="center"
++                                android:paddingStart="12dp"
++                                android:paddingEnd="12dp"
++                                android:text="Deseleccionar todas"
++                                android:textColor="@color/button_secondary_text"
++                                android:textSize="12sp"
++                                android:textStyle="bold" />
++                        </LinearLayout>
++
++                        <androidx.recyclerview.widget.RecyclerView
++                            android:id="@+id/imageSelectionRecyclerView"
++                            android:layout_width="match_parent"
++                            android:layout_height="wrap_content"
++                            android:clipToPadding="false"
++                            android:orientation="horizontal"
++                            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
++                            tools:listitem="@layout/item_image_select" />
++                    </LinearLayout>
++
++                    <LinearLayout
++                        android:id="@+id/authorContainer"
++                        android:layout_width="match_parent"
++                        android:layout_height="wrap_content"
++                        android:layout_marginTop="12dp"
++                        android:gravity="center_vertical"
++                        android:orientation="horizontal">
++
++                        <ImageView
++                            android:id="@+id/authorAvatarImageView"
++                            android:layout_width="40dp"
++                            android:layout_height="40dp"
++                            android:background="@drawable/bg_logo_mark"
++                            android:contentDescription="Avatar del creador"
++                            android:scaleType="centerCrop" />
++
++                        <LinearLayout
++                            android:layout_width="0dp"
++                            android:layout_height="wrap_content"
++                            android:layout_marginStart="10dp"
++                            android:layout_weight="1"
++                            android:orientation="vertical">
++
++                            <TextView
++                                android:id="@+id/authorNameText"
++                                android:layout_width="wrap_content"
++                                android:layout_height="wrap_content"
++                                android:textColor="@color/text_primary"
++                                android:textSize="15sp"
++                                android:textStyle="bold"
++                                tools:text="Nombre del creador" />
++
++                            <TextView
++                                android:id="@+id/authorUniqueIdText"
++                                android:layout_width="wrap_content"
++                                android:layout_height="wrap_content"
++                                android:textColor="@color/text_secondary"
++                                android:textSize="13sp"
++                                tools:text="\@usuario" />
++                        </LinearLayout>
++
++                        <TextView
++                            android:id="@+id/durationBadgeText"
++                            android:layout_width="wrap_content"
++                            android:layout_height="26dp"
++                            android:background="@drawable/bg_paste_button"
++                            android:gravity="center"
++                            android:paddingStart="8dp"
++                            android:paddingEnd="8dp"
++                            android:textColor="@color/button_secondary_text"
++                            android:textSize="12sp"
++                            android:textStyle="bold"
++                            tools:text="00:30" />
++                    </LinearLayout>
+ 
+                     <TextView
+-                        android:id="@+id/authorText"
++                        android:id="@+id/titleText"
+                         android:layout_width="match_parent"
+                         android:layout_height="wrap_content"
+-                        android:layout_marginTop="4dp"
+-                        android:textColor="@color/text_secondary"
++                        android:layout_marginTop="8dp"
++                        android:textColor="@color/text_primary"
+                         android:textSize="14sp"
+-                        tools:text="Autor: @cuenta" />
++                        tools:text="Título o descripción del video" />
+ 
+                     <TextView
+-                        android:id="@+id/durationText"
++                        android:id="@+id/createDateText"
+                         android:layout_width="match_parent"
+                         android:layout_height="wrap_content"
+                         android:layout_marginTop="2dp"
+                         android:textColor="@color/text_secondary"
+-                        android:textSize="14sp"
+-                        tools:text="Duración: 00:15" />
++                        android:textSize="12sp"
++                        tools:text="Publicado el 15 nov 2024" />
++
++                    <LinearLayout
++                        android:id="@+id/statsContainer"
++                        android:layout_width="match_parent"
++                        android:layout_height="wrap_content"
++                        android:layout_marginTop="8dp"
++                        android:background="@drawable/bg_input"
++                        android:gravity="center_vertical"
++                        android:orientation="horizontal"
++                        android:padding="8dp">
++
++                        <TextView
++                            android:id="@+id/statsLikesText"
++                            android:layout_width="0dp"
++                            android:layout_height="wrap_content"
++                            android:layout_weight="1"
++                            android:gravity="center"
++                            android:textColor="@color/text_primary"
++                            android:textSize="12sp"
++                            android:textStyle="bold"
++                            tools:text="❤️ 125K" />
++
++                        <TextView
++                            android:id="@+id/statsCommentsText"
++                            android:layout_width="0dp"
++                            android:layout_height="wrap_content"
++                            android:layout_weight="1"
++                            android:gravity="center"
++                            android:textColor="@color/text_primary"
++                            android:textSize="12sp"
++                            android:textStyle="bold"
++                            tools:text="💬 1.8K" />
++
++                        <TextView
++                            android:id="@+id/statsSharesText"
++                            android:layout_width="0dp"
++                            android:layout_height="wrap_content"
++                            android:layout_weight="1"
++                            android:gravity="center"
++                            android:textColor="@color/text_primary"
++                            android:textSize="12sp"
++                            android:textStyle="bold"
++                            tools:text="🔁 3.2K" />
++
++                        <TextView
++                            android:id="@+id/statsViewsText"
++                            android:layout_width="0dp"
++                            android:layout_height="wrap_content"
++                            android:layout_weight="1"
++                            android:gravity="center"
++                            android:textColor="@color/text_primary"
++                            android:textSize="12sp"
++                            android:textStyle="bold"
++                            tools:text="▶️ 850K" />
++                    </LinearLayout>
++
++                    <LinearLayout
++                        android:id="@+id/qualitySelectorContainer"
++                        android:layout_width="match_parent"
++                        android:layout_height="wrap_content"
++                        android:layout_marginTop="10dp"
++                        android:orientation="vertical">
++
++                        <TextView
++                            android:layout_width="match_parent"
++                            android:layout_height="wrap_content"
++                            android:layout_marginBottom="6dp"
++                            android:text="Selecciona la calidad / tamaño:"
++                            android:textColor="@color/text_primary"
++                            android:textSize="13sp"
++                            android:textStyle="bold" />
++
++                        <RadioGroup
++                            android:id="@+id/qualityRadioGroup"
++                            android:layout_width="match_parent"
++                            android:layout_height="wrap_content"
++                            android:orientation="vertical">
++
++                            <RadioButton
++                                android:id="@+id/radioQualityHd"
++                                android:layout_width="match_parent"
++                                android:layout_height="42dp"
++                                android:layout_marginBottom="4dp"
++                                android:background="@drawable/bg_input"
++                                android:buttonTint="@color/tik_brand"
++                                android:checked="true"
++                                android:paddingStart="8dp"
++                                android:paddingEnd="12dp"
++                                android:text="HD Sin marca de agua"
++                                android:textColor="@color/text_primary"
++                                android:textSize="13sp" />
++
++                            <RadioButton
++                                android:id="@+id/radioQualitySd"
++                                android:layout_width="match_parent"
++                                android:layout_height="42dp"
++                                android:layout_marginBottom="4dp"
++                                android:background="@drawable/bg_input"
++                                android:buttonTint="@color/tik_brand"
++                                android:paddingStart="8dp"
++                                android:paddingEnd="12dp"
++                                android:text="Estándar Sin marca de agua"
++                                android:textColor="@color/text_primary"
++                                android:textSize="13sp" />
++
++                            <RadioButton
++                                android:id="@+id/radioQualityWm"
++                                android:layout_width="match_parent"
++                                android:layout_height="42dp"
++                                android:background="@drawable/bg_input"
++                                android:buttonTint="@color/tik_brand"
++                                android:paddingStart="8dp"
++                                android:paddingEnd="12dp"
++                                android:text="Con marca de agua (Original)"
++                                android:textColor="@color/text_primary"
++                                android:textSize="13sp" />
++                        </RadioGroup>
++                    </LinearLayout>
+ 
+                     <TextView
+                         android:id="@+id/downloadVideoButton"
+Index: app/src/main/java/com/oswram/tiksaver_mobil/TikWmRepository.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.oswram.tiksaver_mobil;\r\n\r\nimport java.net.SocketTimeoutException;\r\nimport java.net.URI;\r\nimport java.net.URISyntaxException;\r\nimport java.util.ArrayList;\r\nimport java.net.UnknownHostException;\r\nimport java.util.Arrays;\r\nimport java.util.HashSet;\r\nimport java.util.List;\r\nimport java.util.Locale;\r\nimport java.util.Set;\r\n\r\nimport javax.net.ssl.SSLException;\r\n\r\nimport retrofit2.Call;\r\nimport retrofit2.Callback;\r\nimport retrofit2.Response;\r\n\r\npublic class TikWmRepository {\r\n    private static final Set<String> ALLOWED_HOSTS = new HashSet<>(Arrays.asList(\r\n            \"tiktok.com\",\r\n            \"www.tiktok.com\",\r\n            \"m.tiktok.com\",\r\n            \"vm.tiktok.com\",\r\n            \"vt.tiktok.com\"\r\n    ));\r\n    private final TikWmApiService apiService;\r\n    private Call<TikWmResponse> activeCall;\r\n\r\n    public TikWmRepository() {\r\n        this(TikWmRetrofitClient.getApiService());\r\n    }\r\n\r\n    TikWmRepository(TikWmApiService apiService) {\r\n        this.apiService = apiService;\r\n    }\r\n\r\n    public synchronized void analyzeVideo(String rawUrl, RepositoryCallback<VideoInfo> callback) {\r\n        String trimmedUrl = rawUrl == null ? \"\" : rawUrl.trim();\r\n        String validationMessage = validateTikTokUrl(trimmedUrl);\r\n\r\n        if (!validationMessage.isEmpty()) {\r\n            callback.onError(validationMessage);\r\n            return;\r\n        }\r\n\r\n        cancelActiveRequest();\r\n        activeCall = apiService.analyzeVideo(trimmedUrl, 1);\r\n        activeCall.enqueue(new Callback<TikWmResponse>() {\r\n            @Override\r\n            public void onResponse(Call<TikWmResponse> call, Response<TikWmResponse> response) {\r\n                if (!response.isSuccessful()) {\r\n                    callback.onError(mapHttpError(response.code()));\r\n                    return;\r\n                }\r\n\r\n                TikWmResponse body = response.body();\r\n                if (body == null) {\r\n                    callback.onError(\"El proveedor devolvió una respuesta vacía.\");\r\n                    return;\r\n                }\r\n\r\n                if (body.getCode() == null) {\r\n                    callback.onError(\"La respuesta del proveedor no contiene el estado esperado.\");\r\n                    return;\r\n                }\r\n\r\n                if (body.getCode() != 0) {\r\n                    callback.onError(mapProviderMessage(body.getMsg()));\r\n                    return;\r\n                }\r\n\r\n                TikWmData data = body.getData();\r\n                if (data == null) {\r\n                    callback.onError(\"El proveedor no devolvió datos del video.\");\r\n                    return;\r\n                }\r\n\r\n                List<String> imageUrls = pickHttpsUrls(data.getImages());\r\n                if (!imageUrls.isEmpty()) {\r\n                    VideoInfo videoInfo = createBaseVideoInfo(data);\r\n                    videoInfo.setThumbnailUrl(imageUrls.get(0));\r\n                    videoInfo.setImageUrls(imageUrls);\r\n                    callback.onSuccess(videoInfo);\r\n                    return;\r\n                }\r\n\r\n                String finalVideoUrl = pickFirstHttps(data.getHdPlay(), data.getPlay(), data.getWmPlay());\r\n                if (finalVideoUrl.isEmpty()) {\r\n                    callback.onError(\"No se encontró una URL de descarga de video disponible.\");\r\n                    return;\r\n                }\r\n\r\n                VideoInfo videoInfo = createBaseVideoInfo(data);\r\n                videoInfo.setThumbnailUrl(pickFirstHttps(data.getCover(), data.getOriginCover()));\r\n                videoInfo.setVideoUrl(finalVideoUrl);\r\n                videoInfo.setAudioUrl(pickFirstHttps(data.getMusic()));\r\n\r\n                callback.onSuccess(videoInfo);\r\n            }\r\n\r\n            @Override\r\n            public void onFailure(Call<TikWmResponse> call, Throwable throwable) {\r\n                if (call.isCanceled()) {\r\n                    callback.onError(\"La solicitud fue cancelada.\");\r\n                    return;\r\n                }\r\n\r\n                callback.onError(mapNetworkError(throwable));\r\n            }\r\n        });\r\n    }\r\n\r\n    public synchronized void cancelActiveRequest() {\r\n        if (activeCall != null && !activeCall.isCanceled()) {\r\n            activeCall.cancel();\r\n        }\r\n        activeCall = null;\r\n    }\r\n\r\n    private String validateTikTokUrl(String url) {\r\n        if (url.isEmpty()) {\r\n            return \"Pega un enlace de TikTok para continuar.\";\r\n        }\r\n\r\n        URI uri;\r\n        try {\r\n            uri = new URI(url);\r\n        } catch (URISyntaxException error) {\r\n            return \"La URL ingresada no es válida.\";\r\n        }\r\n\r\n        if (!\"https\".equalsIgnoreCase(uri.getScheme())) {\r\n            return \"Solo se aceptan enlaces HTTPS.\";\r\n        }\r\n\r\n        if (uri.getUserInfo() != null) {\r\n            return \"La URL no es válida.\";\r\n        }\r\n\r\n        String host = uri.getHost();\r\n        if (host == null || host.trim().isEmpty()) {\r\n            return \"La URL no contiene un dominio válido.\";\r\n        }\r\n\r\n        String normalizedHost = host.toLowerCase(Locale.US);\r\n        if (!ALLOWED_HOSTS.contains(normalizedHost)) {\r\n            return \"Dominio no permitido. Usa un enlace oficial de TikTok.\";\r\n        }\r\n\r\n        return \"\";\r\n    }\r\n\r\n    public static boolean isRetryableError(String message) {\r\n        if (message == null) return false;\r\n        String normalized = message.toLowerCase(Locale.US);\r\n        return normalized.contains(\"conexión\") || \r\n               normalized.contains(\"timeout\") || \r\n               normalized.contains(\"tiempo de espera\") ||\r\n               normalized.contains(\"fallas temporales\") ||\r\n               normalized.contains(\"limitado\");\r\n    }\r\n\r\n    private String mapHttpError(int statusCode) {\r\n        if (statusCode == 429) {\r\n            return \"El proveedor está temporalmente limitado. Intenta más tarde.\";\r\n        }\r\n        if (statusCode == 404) {\r\n            return \"El video no está disponible o fue eliminado.\";\r\n        }\r\n        if (statusCode >= 500) {\r\n            return \"El proveedor está experimentando fallas temporales.\";\r\n        }\r\n        return \"Error HTTP al consultar el proveedor (\" + statusCode + \").\";\r\n    }\r\n\r\n    private String mapProviderMessage(String message) {\r\n        String normalized = safeTrim(message).toLowerCase(Locale.US);\r\n\r\n        if (normalized.isEmpty()) {\r\n            return \"El proveedor no pudo procesar este enlace.\";\r\n        }\r\n        if (normalized.contains(\"private\")) {\r\n            return \"El video es privado y no se puede descargar.\";\r\n        }\r\n        if (normalized.contains(\"not found\") || normalized.contains(\"deleted\")) {\r\n            return \"El video no está disponible o fue eliminado.\";\r\n        }\r\n        if (normalized.contains(\"limit\") || normalized.contains(\"rate\")) {\r\n            return \"El proveedor está temporalmente limitado. Intenta más tarde.\";\r\n        }\r\n        if (normalized.contains(\"invalid\")) {\r\n            return \"La URL no pudo ser procesada por el proveedor.\";\r\n        }\r\n\r\n        return \"El proveedor devolvió un error: \" + message;\r\n    }\r\n\r\n    private String mapNetworkError(Throwable throwable) {\r\n        if (throwable instanceof UnknownHostException) {\r\n            return \"No hay conexión a Internet.\";\r\n        }\r\n        if (throwable instanceof SocketTimeoutException) {\r\n            return \"Tiempo de espera agotado al consultar TikWM.\";\r\n        }\r\n        if (throwable instanceof SSLException) {\r\n            return \"No se pudo establecer una conexión segura.\";\r\n        }\r\n        if (throwable instanceof com.google.gson.JsonSyntaxException) {\r\n            return \"Respuesta inválida del proveedor.\";\r\n        }\r\n\r\n        String message = throwable.getMessage();\r\n        if (message != null && !message.trim().isEmpty()) {\r\n            String normalized = message.toLowerCase(Locale.US);\r\n            if (normalized.contains(\"private\")) {\r\n                return \"El video es privado y no se puede descargar.\";\r\n            }\r\n            if (normalized.contains(\"timeout\")) {\r\n                return \"Tiempo de espera agotado al consultar TikWM.\";\r\n            }\r\n            if (normalized.contains(\"unable to resolve host\")) {\r\n                return \"No hay conexión a Internet.\";\r\n            }\r\n            if (normalized.contains(\"deleted\") || normalized.contains(\"not found\")) {\r\n                return \"El video no está disponible o fue eliminado.\";\r\n            }\r\n            if (normalized.contains(\"json\")) {\r\n                return \"Respuesta inválida del proveedor.\";\r\n            }\r\n        }\r\n\r\n        return \"No se pudo consultar TikWM en este momento.\";\r\n    }\r\n\r\n    private String normalizeTitle(String title) {\r\n        String trimmed = safeTrim(title);\r\n        return trimmed.isEmpty() ? \"Video de TikTok\" : trimmed;\r\n    }\r\n\r\n    private VideoInfo createBaseVideoInfo(TikWmData data) {\r\n        VideoInfo videoInfo = new VideoInfo();\r\n        videoInfo.setTitle(normalizeTitle(data.getTitle()));\r\n        videoInfo.setDurationSeconds(data.getDuration());\r\n\r\n        TikWmAuthor author = data.getAuthor();\r\n        if (author != null) {\r\n            String nickname = safeTrim(author.getNickname());\r\n            String uniqueId = safeTrim(author.getUniqueId());\r\n            videoInfo.setAuthorName(!nickname.isEmpty() ? nickname : uniqueId);\r\n        } else {\r\n            videoInfo.setAuthorName(\"\");\r\n        }\r\n\r\n        return videoInfo;\r\n    }\r\n\r\n    private List<String> pickHttpsUrls(List<String> candidates) {\r\n        List<String> urls = new ArrayList<>();\r\n        if (candidates == null) {\r\n            return urls;\r\n        }\r\n\r\n        for (String candidate : candidates) {\r\n            String normalized = normalizeUrlCandidate(candidate);\r\n            if (!normalized.isEmpty() && isHttpsUrl(normalized)) {\r\n                urls.add(normalized);\r\n            }\r\n        }\r\n\r\n        return urls;\r\n    }\r\n\r\n    private String pickFirstHttps(String... candidates) {\r\n        for (String candidate : candidates) {\r\n            String normalized = normalizeUrlCandidate(candidate);\r\n            if (!normalized.isEmpty() && isHttpsUrl(normalized)) {\r\n                return normalized;\r\n            }\r\n        }\r\n        return \"\";\r\n    }\r\n\r\n    private boolean isHttpsUrl(String candidate) {\r\n        try {\r\n            URI uri = new URI(candidate);\r\n            return \"https\".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && !uri.getHost().isEmpty();\r\n        } catch (URISyntaxException error) {\r\n            return false;\r\n        }\r\n    }\r\n\r\n    private String safeTrim(String value) {\r\n        return value == null ? \"\" : value.trim();\r\n    }\r\n\r\n    private String normalizeUrlCandidate(String value) {\r\n        String normalized = safeTrim(value);\r\n        if (normalized.isEmpty()) {\r\n            return \"\";\r\n        }\r\n        return normalized\r\n                .replace(\"\\\\/\", \"/\")\r\n                .replace(\"\\\\u002F\", \"/\")\r\n                .replace(\"\\\\u0026\", \"&\")\r\n                .replace(\"&amp;\", \"&\");\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/oswram/tiksaver_mobil/TikWmRepository.java b/app/src/main/java/com/oswram/tiksaver_mobil/TikWmRepository.java
+--- a/app/src/main/java/com/oswram/tiksaver_mobil/TikWmRepository.java	(revision c92ef7df774bcf2c410d4c9058d2f2af64b60024)
++++ b/app/src/main/java/com/oswram/tiksaver_mobil/TikWmRepository.java	(date 1794792239856)
+@@ -82,11 +82,16 @@
+                     VideoInfo videoInfo = createBaseVideoInfo(data);
+                     videoInfo.setThumbnailUrl(imageUrls.get(0));
+                     videoInfo.setImageUrls(imageUrls);
++                    videoInfo.setAudioUrl(pickFirstHttps(data.getMusic()));
+                     callback.onSuccess(videoInfo);
+                     return;
+                 }
+ 
+-                String finalVideoUrl = pickFirstHttps(data.getHdPlay(), data.getPlay(), data.getWmPlay());
++                String hdUrl = pickFirstHttps(data.getHdPlay());
++                String sdUrl = pickFirstHttps(data.getPlay());
++                String wmUrl = pickFirstHttps(data.getWmPlay());
++
++                String finalVideoUrl = !hdUrl.isEmpty() ? hdUrl : (!sdUrl.isEmpty() ? sdUrl : wmUrl);
+                 if (finalVideoUrl.isEmpty()) {
+                     callback.onError("No se encontró una URL de descarga de video disponible.");
+                     return;
+@@ -95,6 +100,12 @@
+                 VideoInfo videoInfo = createBaseVideoInfo(data);
+                 videoInfo.setThumbnailUrl(pickFirstHttps(data.getCover(), data.getOriginCover()));
+                 videoInfo.setVideoUrl(finalVideoUrl);
++                videoInfo.setHdVideoUrl(hdUrl);
++                videoInfo.setHdSize(data.getHdSize());
++                videoInfo.setSdVideoUrl(sdUrl);
++                videoInfo.setSdSize(data.getSize());
++                videoInfo.setWmVideoUrl(wmUrl);
++                videoInfo.setWmSize(data.getWmSize());
+                 videoInfo.setAudioUrl(pickFirstHttps(data.getMusic()));
+ 
+                 callback.onSuccess(videoInfo);
+@@ -243,14 +254,23 @@
+         VideoInfo videoInfo = new VideoInfo();
+         videoInfo.setTitle(normalizeTitle(data.getTitle()));
+         videoInfo.setDurationSeconds(data.getDuration());
++        videoInfo.setLikesCount(data.getDiggCount());
++        videoInfo.setCommentsCount(data.getCommentCount());
++        videoInfo.setSharesCount(data.getShareCount());
++        videoInfo.setViewsCount(data.getPlayCount());
++        videoInfo.setCreateTime(data.getCreateTime());
+ 
+         TikWmAuthor author = data.getAuthor();
+         if (author != null) {
+             String nickname = safeTrim(author.getNickname());
+             String uniqueId = safeTrim(author.getUniqueId());
+             videoInfo.setAuthorName(!nickname.isEmpty() ? nickname : uniqueId);
++            videoInfo.setAuthorUniqueId(uniqueId);
++            videoInfo.setAuthorAvatarUrl(pickFirstHttps(author.getAvatar()));
+         } else {
+             videoInfo.setAuthorName("");
++            videoInfo.setAuthorUniqueId("");
++            videoInfo.setAuthorAvatarUrl("");
+         }
+ 
+         return videoInfo;
+Index: app/src/main/java/com/oswram/tiksaver_mobil/TikTokDownloadViewModel.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.oswram.tiksaver_mobil;\r\n\r\nimport android.os.Handler;\r\nimport android.os.Looper;\r\n\r\nimport androidx.lifecycle.LiveData;\r\nimport androidx.lifecycle.MutableLiveData;\r\nimport androidx.lifecycle.ViewModel;\r\n\r\npublic class TikTokDownloadViewModel extends ViewModel {\r\n    private final TikTokRepository tikTokRepository;\r\n    private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);\r\n    private final MutableLiveData<VideoInfo> videoInfo = new MutableLiveData<>();\r\n    private final MutableLiveData<UiMessage> statusMessage = new MutableLiveData<>(new UiMessage(\"\", false));\r\n    private final Handler retryHandler = new Handler(Looper.getMainLooper());\r\n    private int retryCount = 0;\r\n    private static final int MAX_RETRIES = 2;\r\n\r\n    public TikTokDownloadViewModel() {\r\n        this(new TikTokRepository());\r\n    }\r\n\r\n    TikTokDownloadViewModel(TikTokRepository tikTokRepository) {\r\n        this.tikTokRepository = tikTokRepository;\r\n    }\r\n\r\n    public LiveData<Boolean> getIsLoading() {\r\n        return isLoading;\r\n    }\r\n\r\n    public LiveData<VideoInfo> getVideoInfo() {\r\n        return videoInfo;\r\n    }\r\n\r\n    public LiveData<UiMessage> getStatusMessage() {\r\n        return statusMessage;\r\n    }\r\n\r\n    public void analyzeVideo(String url) {\r\n        analyzeVideo(url, false);\r\n    }\r\n\r\n    private void analyzeVideo(String url, boolean isRetry) {\r\n        if (!isRetry) {\r\n            if (Boolean.TRUE.equals(isLoading.getValue())) {\r\n                return;\r\n            }\r\n            retryCount = 0;\r\n            retryHandler.removeCallbacksAndMessages(null);\r\n        }\r\n\r\n        isLoading.setValue(true);\r\n        if (isRetry) {\r\n            statusMessage.setValue(new UiMessage(\"Reintentando análisis (\" + retryCount + \"/\" + MAX_RETRIES + \")...\", false));\r\n        } else {\r\n            statusMessage.setValue(new UiMessage(\"Analizando enlace con TikWM...\", false));\r\n        }\r\n        videoInfo.setValue(null);\r\n\r\n        tikTokRepository.analyzeTikTokLink(url, new RepositoryCallback<VideoInfo>() {\r\n            @Override\r\n            public void onSuccess(VideoInfo data) {\r\n                retryCount = 0;\r\n                videoInfo.postValue(data);\r\n                statusMessage.postValue(new UiMessage(\"Análisis completado. Puedes descargar video o audio.\", false));\r\n                isLoading.postValue(false);\r\n            }\r\n\r\n            @Override\r\n            public void onError(String message) {\r\n                if (TikWmRepository.isRetryableError(message) && retryCount < MAX_RETRIES) {\r\n                    retryCount++;\r\n                    retryHandler.postDelayed(() -> analyzeVideo(url, true), 2000); // Wait 2 seconds before retry\r\n                    return;\r\n                }\r\n                \r\n                String finalMessage = message;\r\n                if (retryCount > 0) {\r\n                    finalMessage = \"Error tras reintentar: \" + message;\r\n                }\r\n                \r\n                statusMessage.postValue(new UiMessage(finalMessage, true));\r\n                isLoading.postValue(false);\r\n            }\r\n        });\r\n    }\r\n\r\n    public void cancelAnalysis() {\r\n        retryHandler.removeCallbacksAndMessages(null);\r\n        tikTokRepository.cancelActiveRequest();\r\n        isLoading.setValue(false);\r\n        statusMessage.setValue(new UiMessage(\"Análisis cancelado.\", false));\r\n    }\r\n\r\n    @Override\r\n    protected void onCleared() {\r\n        retryHandler.removeCallbacksAndMessages(null);\r\n        tikTokRepository.cancelActiveRequest();\r\n        super.onCleared();\r\n    }\r\n\r\n    public static final class UiMessage {\r\n        private final String text;\r\n        private final boolean isError;\r\n\r\n        public UiMessage(String text, boolean isError) {\r\n            this.text = text;\r\n            this.isError = isError;\r\n        }\r\n\r\n        public String getText() {\r\n            return text;\r\n        }\r\n\r\n        public boolean isError() {\r\n            return isError;\r\n        }\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/oswram/tiksaver_mobil/TikTokDownloadViewModel.java b/app/src/main/java/com/oswram/tiksaver_mobil/TikTokDownloadViewModel.java
+--- a/app/src/main/java/com/oswram/tiksaver_mobil/TikTokDownloadViewModel.java	(revision c92ef7df774bcf2c410d4c9058d2f2af64b60024)
++++ b/app/src/main/java/com/oswram/tiksaver_mobil/TikTokDownloadViewModel.java	(date 1794789802299)
+@@ -53,7 +53,14 @@
+         if (isRetry) {
+             statusMessage.setValue(new UiMessage("Reintentando análisis (" + retryCount + "/" + MAX_RETRIES + ")...", false));
+         } else {
+-            statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
++            TikTokUrlValidator.LinkMediaType linkType = TikTokUrlValidator.detectLinkMediaType(url);
++            if (linkType == TikTokUrlValidator.LinkMediaType.IMAGE) {
++                statusMessage.setValue(new UiMessage("Enlace de imagen detectado. Analizando con TikWM...", false));
++            } else if (linkType == TikTokUrlValidator.LinkMediaType.VIDEO) {
++                statusMessage.setValue(new UiMessage("Enlace de video detectado. Analizando con TikWM...", false));
++            } else {
++                statusMessage.setValue(new UiMessage("Analizando enlace con TikWM...", false));
++            }
+         }
+         videoInfo.setValue(null);
+ 
+@@ -62,7 +69,15 @@
+             public void onSuccess(VideoInfo data) {
+                 retryCount = 0;
+                 videoInfo.postValue(data);
+-                statusMessage.postValue(new UiMessage("Análisis completado. Puedes descargar video o audio.", false));
++                if (data != null && data.isSlideshow()) {
++                    int imageCount = data.getImageUrls().size();
++                    String message = imageCount == 1
++                            ? "Se verificó que el enlace es una imagen (1 foto disponible)."
++                            : "Se verificó que el enlace es una galería (" + imageCount + " imágenes disponibles).";
++                    statusMessage.postValue(new UiMessage(message, false));
++                } else {
++                    statusMessage.postValue(new UiMessage("Se verificó que el enlace es un video. Puedes descargar video o audio.", false));
++                }
+                 isLoading.postValue(false);
+             }
+ 
