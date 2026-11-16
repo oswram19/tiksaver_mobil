@@ -49,6 +49,7 @@
     <string name="filter_audio">Audios</string>
     <string name="action_open">Abrir</string>
     <string name="action_share">Compartir</string>
-    <string name="action_delete">🗑️</string>
+    <string name="action_delete">🗑️\nBorrar</string>
+    <string name="clear_all_history">🗑️ Borrar todo</string>
     <string name="back_content_desc">Volver</string>
 </resources>

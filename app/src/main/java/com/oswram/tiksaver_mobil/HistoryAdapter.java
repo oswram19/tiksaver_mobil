@@ -2,7 +2,9 @@ package com.oswram.tiksaver_mobil;
 
 import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -23,6 +25,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
     private final List<DownloadedVideo> videos = new ArrayList<>();
     private final OnVideoActionListener listener;
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault());
+    private ViewHolder currentlyRevealedHolder = null;
 
     public interface OnVideoActionListener {
         void onOpen(DownloadedVideo video);
@@ -36,9 +39,20 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
 
     @SuppressLint("NotifyDataSetChanged")
     public void setVideos(List<DownloadedVideo> newVideos) {
+        currentlyRevealedHolder = null;
         videos.clear();
         videos.addAll(newVideos);
         notifyDataSetChanged();
+    }
+
+    public void closeAnyRevealedItem() {
+        if (currentlyRevealedHolder != null) {
+            currentlyRevealedHolder.foregroundCard.animate()
+                    .translationX(0f)
+                    .setDuration(160L)
+                    .start();
+            currentlyRevealedHolder = null;
+        }
     }
 
     @NonNull
@@ -48,10 +62,11 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
         return new ViewHolder(view);
     }
 
-    @SuppressLint("SetTextI18n")
+    @SuppressLint({"SetTextI18n", "ClickableViewAccessibility"})
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         DownloadedVideo video = videos.get(position);
+        holder.foregroundCard.setTranslationX(0f);
         holder.nameText.setText(video.getName());
 
         String dateStr = dateFormat.format(new Date(video.getDateAdded() * 1000L));
@@ -72,9 +87,80 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
                     .into(holder.thumbnailView);
         }
 
-        holder.openButton.setOnClickListener(v -> listener.onOpen(video));
-        holder.shareButton.setOnClickListener(v -> listener.onShare(video));
-        holder.deleteButton.setOnClickListener(v -> listener.onDelete(video));
+        holder.openButton.setOnClickListener(v -> {
+            closeAnyRevealedItem();
+            listener.onOpen(video);
+        });
+        holder.shareButton.setOnClickListener(v -> {
+            closeAnyRevealedItem();
+            listener.onShare(video);
+        });
+        holder.deleteButton.setOnClickListener(v -> {
+            currentlyRevealedHolder = null;
+            holder.foregroundCard.setTranslationX(0f);
+            listener.onDelete(video);
+        });
+
+        final float revealWidthPx = 94f * holder.itemView.getResources().getDisplayMetrics().density;
+        final int touchSlop = ViewConfiguration.get(holder.itemView.getContext()).getScaledTouchSlop();
+
+        holder.foregroundCard.setOnTouchListener(new View.OnTouchListener() {
+            private float downX;
+            private float downY;
+            private float startTranslationX;
+            private boolean isSwiping = false;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        if (currentlyRevealedHolder != null && currentlyRevealedHolder != holder) {
+                            closeAnyRevealedItem();
+                        }
+                        downX = event.getRawX();
+                        downY = event.getRawY();
+                        startTranslationX = holder.foregroundCard.getTranslationX();
+                        isSwiping = false;
+                        return true;
+
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - downX;
+                        float dy = event.getRawY() - downY;
+                        if (!isSwiping && Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy)) {
+                            isSwiping = true;
+                            v.getParent().requestDisallowInterceptTouchEvent(true);
+                        }
+                        if (isSwiping) {
+                            float targetX = Math.max(-revealWidthPx, Math.min(0f, startTranslationX + dx));
+                            holder.foregroundCard.setTranslationX(targetX);
+                            return true;
+                        }
+                        break;
+
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        if (isSwiping) {
+                            float currentX = holder.foregroundCard.getTranslationX();
+                            boolean shouldReveal = currentX < (-revealWidthPx * 0.35f);
+                            float finalX = shouldReveal ? -revealWidthPx : 0f;
+                            holder.foregroundCard.animate()
+                                    .translationX(finalX)
+                                    .setDuration(160L)
+                                    .start();
+                            currentlyRevealedHolder = shouldReveal ? holder : null;
+                            v.getParent().requestDisallowInterceptTouchEvent(false);
+                            return true;
+                        } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                            if (holder.foregroundCard.getTranslationX() < -10f) {
+                                closeAnyRevealedItem();
+                                return true;
+                            }
+                        }
+                        break;
+                }
+                return false;
+            }
+        });
     }
 
     private String formatSize(long bytes) {
@@ -95,6 +181,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
+        final View foregroundCard;
         final ImageView thumbnailView;
         final TextView mediaTypeBadge;
         final TextView nameText;
@@ -105,6 +192,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
 
         ViewHolder(View itemView) {
             super(itemView);
+            foregroundCard = itemView.findViewById(R.id.foregroundCard);
             thumbnailView = itemView.findViewById(R.id.thumbnailView);
             mediaTypeBadge = itemView.findViewById(R.id.mediaTypeBadge);
             nameText = itemView.findViewById(R.id.videoNameText);
