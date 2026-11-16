@@ -22,6 +22,7 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.VideoView;
 
@@ -103,6 +104,15 @@ public class MainActivity extends AppCompatActivity {
     private TextView statsSharesText;
     private TextView statsViewsText;
 
+    // Mini Audio Player
+    private View audioPlayerContainer;
+    private TextView audioStatusLabel;
+    private TextView audioTimeText;
+    private SeekBar audioSeekBar;
+    private boolean isUserSeekingAudio = false;
+    private boolean isAudioPrepared = false;
+    private String currentLoadedAudioUrl = "";
+
     // Quality / size selector
     private View qualitySelectorContainer;
     private RadioButton radioQualityHd;
@@ -126,6 +136,7 @@ public class MainActivity extends AppCompatActivity {
     private String lastDetectedUrl = "";
     private MediaPlayer audioMediaPlayer;
     private boolean isAudioPreparing = false;
+    private final Runnable audioSeekRunnable = this::updateAudioSeekProgress;
     private final Runnable downloadProgressRunnable = this::updateDownloadProgress;
     private final Runnable hideCompletedProgressRunnable = () -> {
         isCompletedProgressVisible = false;
@@ -185,6 +196,12 @@ public class MainActivity extends AppCompatActivity {
         statsSharesText = findViewById(R.id.statsSharesText);
         statsViewsText = findViewById(R.id.statsViewsText);
 
+        // Mini Audio Player
+        audioPlayerContainer = findViewById(R.id.audioPlayerContainer);
+        audioStatusLabel = findViewById(R.id.audioStatusLabel);
+        audioTimeText = findViewById(R.id.audioTimeText);
+        audioSeekBar = findViewById(R.id.audioSeekBar);
+
         // Quality selector
         qualitySelectorContainer = findViewById(R.id.qualitySelectorContainer);
         RadioGroup qualityRadioGroup = findViewById(R.id.qualityRadioGroup);
@@ -210,6 +227,32 @@ public class MainActivity extends AppCompatActivity {
 
         playPreviewOverlay.setOnClickListener(v -> startVideoPreview());
         closePreviewButton.setOnClickListener(v -> stopVideoPreview());
+
+        audioSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && isAudioPrepared && audioMediaPlayer != null) {
+                    int duration = audioMediaPlayer.getDuration();
+                    int newPos = (int) ((progress / 100.0) * duration);
+                    updateAudioTimeDisplay(newPos, duration);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+                isUserSeekingAudio = true;
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                isUserSeekingAudio = false;
+                if (isAudioPrepared && audioMediaPlayer != null) {
+                    int duration = audioMediaPlayer.getDuration();
+                    int newPos = (int) ((seekBar.getProgress() / 100.0) * duration);
+                    audioMediaPlayer.seekTo(newPos);
+                }
+            }
+        });
 
         qualityRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.radioQualityHd) {
@@ -492,6 +535,7 @@ public class MainActivity extends AppCompatActivity {
             createDateText.setText("");
             authorContainer.setVisibility(View.GONE);
             statsContainer.setVisibility(View.GONE);
+            audioPlayerContainer.setVisibility(View.GONE);
             qualitySelectorContainer.setVisibility(View.GONE);
             videoPreviewContainer.setVisibility(View.VISIBLE);
             coverImageView.setVisibility(View.VISIBLE);
@@ -538,6 +582,11 @@ public class MainActivity extends AppCompatActivity {
         statsCommentsText.setText("💬 " + formatCount(info.getCommentsCount()));
         statsSharesText.setText("🔁 " + formatCount(info.getSharesCount()));
         statsViewsText.setText("▶️ " + formatCount(info.getViewsCount()));
+
+        // Mini Audio Player
+        boolean hasAudio = isHttpsUrl(info.getAudioUrl());
+        audioPlayerContainer.setVisibility(hasAudio ? View.VISIBLE : View.GONE);
+        stopAudioPreview();
 
         if (info.isSlideshow()) {
             int imageCount = info.getImageUrls().size();
@@ -726,12 +775,33 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        if (audioMediaPlayer != null && audioMediaPlayer.isPlaying()) {
-            stopAudioPreview();
+        String targetUrl = currentVideoInfo.getAudioUrl();
+
+        if (isAudioPrepared && audioMediaPlayer != null && Objects.equals(currentLoadedAudioUrl, targetUrl)) {
+            if (audioMediaPlayer.isPlaying()) {
+                audioMediaPlayer.pause();
+                progressHandler.removeCallbacks(audioSeekRunnable);
+                if (previewAudioButton != null) {
+                    previewAudioButton.setText(R.string.play_symbol);
+                }
+                if (audioStatusLabel != null) {
+                    audioStatusLabel.setText(R.string.audio_player_title);
+                }
+            } else {
+                stopVideoPreview();
+                audioMediaPlayer.start();
+                if (previewAudioButton != null) {
+                    previewAudioButton.setText(R.string.pause_symbol);
+                }
+                if (audioStatusLabel != null) {
+                    audioStatusLabel.setText(R.string.audio_player_title);
+                }
+                progressHandler.post(audioSeekRunnable);
+            }
             return;
         }
 
-        startAudioPreview(currentVideoInfo.getAudioUrl());
+        startAudioPreview(targetUrl);
     }
 
     private void startAudioPreview(String audioUrl) {
@@ -739,12 +809,20 @@ public class MainActivity extends AppCompatActivity {
         stopAudioPreview();
 
         isAudioPreparing = true;
+        currentLoadedAudioUrl = audioUrl;
         if (previewAudioButton != null) {
-            previewAudioButton.setText(R.string.preview_audio_loading);
+            previewAudioButton.setText(R.string.pause_symbol);
+        }
+        if (audioStatusLabel != null) {
+            audioStatusLabel.setText(R.string.preview_audio_loading);
         }
 
         try {
-            audioMediaPlayer = new MediaPlayer();
+            if (audioMediaPlayer == null) {
+                audioMediaPlayer = new MediaPlayer();
+            } else {
+                audioMediaPlayer.reset();
+            }
             audioMediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -752,12 +830,30 @@ public class MainActivity extends AppCompatActivity {
             audioMediaPlayer.setDataSource(audioUrl);
             audioMediaPlayer.setOnPreparedListener(mp -> {
                 isAudioPreparing = false;
+                isAudioPrepared = true;
                 if (previewAudioButton != null) {
-                    previewAudioButton.setText(R.string.preview_audio_stop);
+                    previewAudioButton.setText(R.string.pause_symbol);
                 }
+                if (audioStatusLabel != null) {
+                    audioStatusLabel.setText(R.string.audio_player_title);
+                }
+                updateAudioTimeDisplay(0, mp.getDuration());
                 mp.start();
+                progressHandler.post(audioSeekRunnable);
             });
-            audioMediaPlayer.setOnCompletionListener(mp -> stopAudioPreview());
+            audioMediaPlayer.setOnCompletionListener(mp -> {
+                progressHandler.removeCallbacks(audioSeekRunnable);
+                if (previewAudioButton != null) {
+                    previewAudioButton.setText(R.string.play_symbol);
+                }
+                if (audioSeekBar != null) {
+                    audioSeekBar.setProgress(0);
+                }
+                if (isAudioPrepared) {
+                    mp.seekTo(0);
+                    updateAudioTimeDisplay(0, mp.getDuration());
+                }
+            });
             audioMediaPlayer.setOnErrorListener((mp, what, extra) -> {
                 isAudioPreparing = false;
                 stopAudioPreview();
@@ -772,8 +868,36 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void updateAudioSeekProgress() {
+        if (audioMediaPlayer != null && isAudioPrepared && audioMediaPlayer.isPlaying()) {
+            if (!isUserSeekingAudio) {
+                int current = audioMediaPlayer.getCurrentPosition();
+                int duration = audioMediaPlayer.getDuration();
+                if (duration > 0 && audioSeekBar != null) {
+                    int progress = (int) ((current * 100L) / duration);
+                    audioSeekBar.setProgress(progress);
+                }
+                updateAudioTimeDisplay(current, duration);
+            }
+            progressHandler.postDelayed(audioSeekRunnable, 200L);
+        }
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void updateAudioTimeDisplay(int currentMs, int durationMs) {
+        if (audioTimeText == null) {
+            return;
+        }
+        String currentStr = formatDuration(Math.max(0, currentMs / 1000));
+        String totalStr = formatDuration(Math.max(0, durationMs / 1000));
+        audioTimeText.setText(currentStr + " / " + totalStr);
+    }
+
     private void stopAudioPreview() {
         isAudioPreparing = false;
+        isAudioPrepared = false;
+        currentLoadedAudioUrl = "";
+        progressHandler.removeCallbacks(audioSeekRunnable);
         if (audioMediaPlayer != null) {
             try {
                 if (audioMediaPlayer.isPlaying()) {
@@ -784,7 +908,16 @@ public class MainActivity extends AppCompatActivity {
             audioMediaPlayer.reset();
         }
         if (previewAudioButton != null) {
-            previewAudioButton.setText(R.string.preview_audio_play);
+            previewAudioButton.setText(R.string.play_symbol);
+        }
+        if (audioStatusLabel != null) {
+            audioStatusLabel.setText(R.string.audio_player_title);
+        }
+        if (audioSeekBar != null) {
+            audioSeekBar.setProgress(0);
+        }
+        if (audioTimeText != null) {
+            audioTimeText.setText(R.string.audio_time_default);
         }
     }
 
